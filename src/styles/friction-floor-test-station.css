@@ -1,0 +1,410 @@
+:root {
+  --ff-bg: #e8eef2;
+  --ff-surface: #f4f7f9;
+  --ff-ink: #1a2b33;
+  --ff-muted: #4a5d68;
+  --ff-accent: #0d7a7a; /* 단일 accent, CTA·eyebrow에만 */
+  --ff-track: #c5d4dc;
+  --ff-border: #8aa0ad;
+  --ff-motion: right;
+  --ff-friction: left;
+  --ff-touch-min: 44px;
+  font-family: "Iowan Old Style", "Charter", Georgia, serif;
+}
+body {
+  margin: 0;
+  background: linear-gradient(160deg, #d5e3ea 0%, var(--ff-bg) 40%, #cfdce4 100%);
+  color: var(--ff-ink);
+}
+button, .ff-card {
+  min-height: var(--ff-touch-min);
+  min-width: var(--ff-touch-min);
+}
+.ff-btn:focus-visible,
+.ff-compare-card:focus-visible,
+.ff-surface-card-btn:focus-visible,
+.ff-mission-btn:focus-visible,
+.ff-card:focus-visible {
+  outline: 3px solid var(--ff-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.ff-app {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+.ff-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--ff-accent);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+.ff-concept {
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+.ff-note {
+  color: var(--ff-muted);
+  line-height: 1.45;
+}
+.ff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.ff-btn {
+  appearance: none;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  color: var(--ff-ink);
+  padding: 0.55rem 1rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  font: inherit;
+}
+.ff-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ff-btn-primary {
+  background: var(--ff-accent);
+  border-color: var(--ff-accent);
+  color: #f4fbfb;
+}
+.ff-feedback {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: #f7e8d8;
+  border: 1px solid #c98a4a;
+  border-radius: 0.35rem;
+}
+.ff-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.ff-mission-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.ff-mission-btn {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.ff-mission-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.ff-mission-id {
+  color: var(--ff-accent);
+  font-size: 0.85rem;
+}
+.ff-mission-title {
+  font-size: 1.05rem;
+}
+.ff-mission-status {
+  color: var(--ff-muted);
+  font-size: 0.9rem;
+}
+.ff-mission-lock {
+  color: var(--ff-muted);
+  font-size: 0.85rem;
+}
+.ff-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 43, 51, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 20;
+}
+.ff-modal {
+  width: min(28rem, 100%);
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.ff-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ff-changelog-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.ff-changelog-list li {
+  display: grid;
+  gap: 0.2rem;
+}
+.ff-changelog-list time {
+  color: var(--ff-muted);
+  font-size: 0.85rem;
+}
+.ff-placeholder {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Condition panel */
+.ff-condition {
+  display: grid;
+  gap: 1rem;
+}
+.ff-condition-fixed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.ff-condition-fixed li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  border-radius: 0.35rem;
+}
+.ff-condition-label {
+  color: var(--ff-accent);
+  min-width: 3.5rem;
+  font-size: 0.9rem;
+}
+
+/* Surface cards */
+.ff-surface-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+.ff-surface-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  border-radius: 0.4rem;
+  text-align: left;
+  color: inherit;
+}
+.ff-surface-card-btn {
+  cursor: pointer;
+  font: inherit;
+  width: 100%;
+}
+.ff-surface-card.is-selected {
+  outline: 2px solid var(--ff-accent);
+  outline-offset: 2px;
+}
+.ff-surface-card-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ff-surface-card-desc {
+  margin: 0;
+  color: var(--ff-muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.ff-surface-pattern {
+  height: 2.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--ff-border);
+}
+.ff-surface-pattern--smooth-sheen {
+  background: linear-gradient(120deg, #dfe8ee 0%, #f7fafc 45%, #c9d6df 100%);
+}
+.ff-surface-pattern--wood-grain {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #c4a574 0 3px,
+      #a98455 3px 6px,
+      #d2b48c 6px 10px
+    );
+}
+.ff-surface-pattern--rubber-dots {
+  background-color: #5a6b72;
+  background-image: radial-gradient(#2f3b40 1.5px, transparent 1.6px);
+  background-size: 8px 8px;
+}
+.ff-surface-pattern--fabric-weave {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #8b7355 0 4px,
+      #6e5a42 4px 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      #9a8060 0 4px,
+      #7a6548 4px 8px
+    );
+}
+
+/* Direction trainer */
+.ff-direction {
+  display: grid;
+  gap: 1rem;
+}
+.ff-direction-scene {
+  padding: 1rem;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  border-radius: 0.4rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.ff-direction-track {
+  position: relative;
+  height: 3.25rem;
+  background: var(--ff-track);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.ff-direction-object {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ff-ink);
+  animation: ff-slide-right 2.4s ease-in-out infinite alternate;
+}
+.ff-direction-caption {
+  margin: 0;
+  color: var(--ff-muted);
+  font-size: 0.95rem;
+}
+.ff-direction-arrows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.ff-arrow {
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.25rem;
+  font-size: 0.95rem;
+  min-height: var(--ff-touch-min);
+  display: inline-flex;
+  align-items: center;
+}
+.ff-arrow-motion {
+  border: 2px solid var(--ff-ink);
+  background: #eef3f6;
+}
+.ff-arrow-friction {
+  border: 2px dashed var(--ff-accent);
+  background: #e6f3f3;
+}
+.ff-dir-fieldset {
+  border: 1px solid var(--ff-border);
+  border-radius: 0.35rem;
+  padding: 0.75rem 1rem 1rem;
+  margin: 0;
+}
+.ff-dir-fieldset legend {
+  padding: 0 0.35rem;
+  color: var(--ff-ink);
+}
+.ff-dir-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.ff-btn.is-active {
+  outline: 2px solid var(--ff-accent);
+  outline-offset: 2px;
+  background: #e6f3f3;
+}
+.ff-direction-explain {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  border-radius: 0.35rem;
+  line-height: 1.45;
+}
+.ff-direction-explain p {
+  margin: 0;
+}
+
+@keyframes ff-slide-right {
+  from {
+    left: 8%;
+  }
+  to {
+    left: 72%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-direction-object {
+    animation: none;
+    left: 72%;
+  }
+  .ff-direction-track::before {
+    content: "출발";
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--ff-muted);
+  }
+}
+
+/* Wide layout helpers */
+.ff-lab-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .ff-lab-split {
+    grid-template-columns: 1fr;
+  }
+  .ff-surface-grid {
+    grid-template-columns: 1fr;
+  }
+  .ff-track,
+  .ff-record {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
