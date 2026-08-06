@@ -32,9 +32,9 @@ describe('getMissionLockReason', () => {
   })
 
   it('returns sequential lock message for missions 1-2', () => {
-    expect(getMissionLockReason(1, new Set())).toBe('미션 0을(를) 먼저 완료하세요.')
+    expect(getMissionLockReason(1, new Set())).toBe('미션 0을 먼저 완료하세요.')
     expect(getMissionLockReason(2, new Set<MissionId>([0]))).toBe(
-      '미션 1을(를) 먼저 완료하세요.',
+      '미션 1을 먼저 완료하세요.',
     )
   })
 

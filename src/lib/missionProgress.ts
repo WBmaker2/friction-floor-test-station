@@ -26,7 +26,9 @@ export function getMissionLockReason(
 ): string | null {
   if (canEnterMission(missionId, completed)) return null
   if (missionId <= 2) {
-    return `미션 ${missionId - 1}을(를) 먼저 완료하세요.`
+    const prev = missionId - 1
+    // 한국어: 0~2는 '을', 3 이상은 이 분기에서 쓰이지 않음
+    return `미션 ${prev}을 먼저 완료하세요.`
   }
   return '미션 2를 먼저 완료하세요.'
 }

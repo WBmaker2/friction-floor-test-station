@@ -55,35 +55,110 @@
   border-radius: 0.4rem;
 }
 .ff-test-bed {
-  height: 2.25rem;
+  height: 2.75rem;
   border-radius: 0.25rem;
+  box-shadow: inset 0 -2px 0 rgba(26, 43, 51, 0.12);
 }
 .ff-test-lane {
   position: relative;
-  height: 3.25rem;
-  background: var(--ff-track);
-  border-radius: 0.25rem;
+  height: 4.25rem;
+  background:
+    linear-gradient(180deg, #d8e4eb 0%, var(--ff-track) 55%, #b7c8d2 100%);
+  border-radius: 0.35rem;
   overflow: hidden;
+  border: 1px solid var(--ff-border);
+}
+.ff-zone-ruler {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  pointer-events: none;
+}
+.ff-zone-tick {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ff-muted);
+  border-right: 1px dashed rgba(74, 93, 104, 0.35);
+}
+.ff-zone-tick:last-child {
+  border-right: none;
 }
 .ff-test-object {
   position: absolute;
-  top: 50%;
+  top: 42%;
   left: 8%;
-  transform: translateY(-50%);
-  font-size: 1.5rem;
+  transform: translate(-50%, -50%);
   line-height: 1;
-  color: var(--ff-ink);
+  z-index: 2;
+  transition: left 0.05s linear;
+}
+.ff-test-block {
+  display: block;
+  width: 1.85rem;
+  height: 1.35rem;
+  border-radius: 0.2rem;
+  background:
+    linear-gradient(145deg, #d4a574 0%, #a67c52 55%, #8b5e3c 100%);
+  border: 2px solid #5c3d28;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 0 rgba(26, 43, 51, 0.25);
 }
 .ff-test-stage.is-running .ff-test-object {
   animation: ff-trial-slide 1.5s ease-out forwards;
 }
 .ff-test-result {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.55rem;
   line-height: 1.4;
 }
 .ff-test-result p {
   margin: 0;
+}
+.ff-result-bar {
+  height: 0.65rem;
+  border-radius: 999px;
+  background: #d5e0e6;
+  overflow: hidden;
+  border: 1px solid var(--ff-border);
+}
+.ff-result-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0d7a7a, #2a9d9d);
+  border-radius: inherit;
+  min-width: 0.25rem;
+}
+.ff-result-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.ff-result-bars li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 7.5rem) 1fr auto;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.ff-result-bars-label {
+  color: var(--ff-muted);
+}
+.ff-result-bars-cm {
+  font-weight: 700;
+  min-width: 2.75rem;
+  text-align: right;
+}
+.ff-predict-bands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.65rem;
 }
 .ff-track-status {
   margin: 0;

@@ -16,7 +16,7 @@ export function MissionHub({
   return (
     <section className="ff-hub" aria-labelledby="ff-hub-title">
       <header className="ff-hub-header">
-        <h1 id="ff-hub-title">미션 허브</h1>
+        <h1 id="ff-hub-title">미션 모음</h1>
         <button type="button" className="ff-btn" onClick={onBack}>
           시작 화면
         </button>

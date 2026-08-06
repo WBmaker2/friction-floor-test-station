@@ -272,6 +272,13 @@ export function TestTrack({
           title={displaySurface?.visualPattern}
         />
         <div className="ff-test-lane" aria-hidden="true">
+          <div className="ff-zone-ruler">
+            {[1, 2, 3, 4, 5].map((z) => (
+              <span key={z} className="ff-zone-tick">
+                {z}
+              </span>
+            ))}
+          </div>
           <div
             className="ff-test-object"
             style={
@@ -281,7 +288,7 @@ export function TestTrack({
             }
             data-progress={objectProgress}
           >
-            ■
+            <span className="ff-test-block" title="나무 블록" />
           </div>
         </div>
 
@@ -316,10 +323,45 @@ export function TestTrack({
                   ? ` · 질량 ${MASS_LABELS[displayResult.massLevel] ?? displayResult.massLevel}`
                   : ''}{' '}
                 · 이동 거리 <strong>{displayResult.distanceCm}cm</strong>
-              </p>
-              <p>
+                {' · '}
                 멈춤 구역 <strong>{displayResult.stopZone}</strong>
               </p>
+              <div
+                className="ff-result-bar"
+                aria-hidden="true"
+                title={`이동 ${displayResult.distanceCm}cm`}
+              >
+                <div
+                  className="ff-result-bar-fill"
+                  style={{ width: `${Math.min(100, displayResult.distanceCm)}%` }}
+                />
+              </div>
+              {sessionResults.length > 1 ? (
+                <ul className="ff-result-bars" aria-label="지금까지 결과 비교">
+                  {sessionResults.map((row) => (
+                    <li key={`${row.surfaceId}-${row.pushStrength ?? ''}-${row.massLevel ?? ''}`}>
+                      <span className="ff-result-bars-label">
+                        {surfaceName(surfaces, row.surfaceId)}
+                        {row.pushStrength
+                          ? ` (${PUSH_LABELS[row.pushStrength]})`
+                          : ''}
+                        {row.massLevel
+                          ? ` (${MASS_LABELS[row.massLevel]})`
+                          : ''}
+                      </span>
+                      <div className="ff-result-bar">
+                        <div
+                          className="ff-result-bar-fill"
+                          style={{
+                            width: `${Math.min(100, row.distanceCm)}%`,
+                          }}
+                        />
+                      </div>
+                      <span className="ff-result-bars-cm">{row.distanceCm}cm</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </>
           ) : (
             <p>

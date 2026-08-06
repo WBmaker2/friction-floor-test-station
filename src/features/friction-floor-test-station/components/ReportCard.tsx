@@ -10,25 +10,9 @@ const DIR_OPTIONS: ChipOption[] = [
   { id: 'left', label: '왼쪽' },
 ]
 
-const SAME_OPTIONS: ChipOption[] = [
-  { id: 'object-push-start', label: '물체·밀기 힘·출발점' },
-  { id: 'surface-only-same', label: '표면' },
-]
-
-const CHANGED_OPTIONS: ChipOption[] = [
-  { id: 'surface', label: '표면' },
-  { id: 'push', label: '밀기 힘' },
-  { id: 'mass', label: '질량' },
-]
-
 const EFFECT_OPTIONS: ChipOption[] = [
   { id: 'hinder', label: '방해하' },
   { id: 'help', label: '돕' },
-]
-
-const COMPARE_OPTIONS: ChipOption[] = [
-  { id: 'farther', label: '더 멀리' },
-  { id: 'shorter', label: '더 짧게' },
 ]
 
 const CLOSE_EFFECT: ChipOption[] = [
@@ -39,31 +23,19 @@ const CLOSE_EFFECT: ChipOption[] = [
 type ReportBlanks = {
   motionDir: string | null
   frictionDir: string | null
-  sameCond: string | null
-  changedVar: string | null
-  surfaceA: string | null
-  distanceA: string | null
-  surfaceB: string | null
-  compareWord: string | null
-  effectWord: string | null
   closeSurface: string | null
   closeDistance: string | null
   closeEffect: string | null
+  effectWord: string | null
 }
 
 const EMPTY: ReportBlanks = {
   motionDir: null,
   frictionDir: null,
-  sameCond: null,
-  changedVar: null,
-  surfaceA: null,
-  distanceA: null,
-  surfaceB: null,
-  compareWord: null,
-  effectWord: null,
   closeSurface: null,
   closeDistance: null,
   closeEffect: null,
+  effectWord: null,
 }
 
 function surfaceName(id: string): string {
@@ -107,11 +79,8 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
 
   const reportText = useMemo(() => {
     const s1 = `물체는 ${labelOf(DIR_OPTIONS, blanks.motionDir)} 방향으로 움직였고, 마찰은 ${labelOf(DIR_OPTIONS, blanks.frictionDir)} 방향으로 작용했습니다.`
-    const s2 = `${labelOf(SAME_OPTIONS, blanks.sameCond)} 조건은 같고 ${labelOf(CHANGED_OPTIONS, blanks.changedVar)}만 달라서 표면의 영향을 비교할 수 있습니다.`
-    const s3 = `${labelOf(surfaceOptions, blanks.surfaceA)} 표면에서 ${labelOf(distanceOptions, blanks.distanceA)}cm 이동했으므로 ${labelOf(surfaceOptions, blanks.surfaceB)} 표면보다 ${labelOf(COMPARE_OPTIONS, blanks.compareWord)} 움직였습니다.`
-    const s4 = `이 결과는 마찰이 물체의 운동을 ${labelOf(EFFECT_OPTIONS, blanks.effectWord)}는 데 영향을 주었다는 근거입니다.`
-    const s5 = `같은 조건에서 ${labelOf(surfaceOptions, blanks.closeSurface)} 표면의 물체가 ${labelOf(distanceOptions, blanks.closeDistance)}cm 이동했습니다. 이는 운동을 방해하는 마찰의 영향으로 ${labelOf(CLOSE_EFFECT, blanks.closeEffect)}다고 설명할 수 있습니다.`
-    return [VIRTUAL_SCOPE_PHRASE, s1, s2, s3, s4, s5].join('\n')
+    const s2 = `같은 조건에서 ${labelOf(surfaceOptions, blanks.closeSurface)} 표면의 물체가 ${labelOf(distanceOptions, blanks.closeDistance)}cm 이동했습니다. 이는 운동을 방해하는 마찰의 영향으로 ${labelOf(CLOSE_EFFECT, blanks.closeEffect)}다고 설명할 수 있습니다. 마찰이 운동을 ${labelOf(EFFECT_OPTIONS, blanks.effectWord)}는 근거입니다.`
+    return [VIRTUAL_SCOPE_PHRASE, s1, s2].join('\n')
   }, [blanks, surfaceOptions, distanceOptions])
 
   const allFilled = Object.values(blanks).every((v) => v !== null)
@@ -133,7 +102,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
 
   function handleComplete() {
     if (!allFilled) {
-      setError('빈칸을 모두 채워 보고서를 완성해 주세요.')
+      setError('두 문장의 빈칸을 모두 채워 주세요.')
       return
     }
     onComplete()
@@ -144,8 +113,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
       <p className="ff-eyebrow">미션 5 · 보고서</p>
       <h1 id="ff-report-title">마찰 연구 보고서</h1>
       <p className="ff-note">
-        데이터는 미션 2 결과 4건을 사용합니다. 빈칸을 칩으로 채워 문장을
-        조립하세요. 자유 입력은 없습니다.
+        아래 표는 미션 2 결과예요. 문장 두 개만 칩으로 채워 보세요.
       </p>
 
       <div className="ff-table-wrap">
@@ -171,7 +139,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
       </div>
 
       <BlankGroup
-        legend="운동·마찰 방향"
+        legend="문장 1 · 방향"
         sentence="물체는 ___ 방향으로 움직였고, 마찰은 ___ 방향으로 작용했습니다."
       >
         <ChipRow
@@ -189,68 +157,8 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
       </BlankGroup>
 
       <BlankGroup
-        legend="비교 조건"
-        sentence="___ 조건은 같고 ___만 달라서 표면의 영향을 비교할 수 있습니다."
-      >
-        <ChipRow
-          label="같은 조건"
-          options={SAME_OPTIONS}
-          value={blanks.sameCond}
-          onChange={(id) => setBlank('sameCond', id)}
-        />
-        <ChipRow
-          label="달라진 것"
-          options={CHANGED_OPTIONS}
-          value={blanks.changedVar}
-          onChange={(id) => setBlank('changedVar', id)}
-        />
-      </BlankGroup>
-
-      <BlankGroup
-        legend="거리 비교"
-        sentence="___ 표면에서 ___cm 이동했으므로 ___ 표면보다 더 멀리/짧게 움직였습니다."
-      >
-        <ChipRow
-          label="기준 표면"
-          options={surfaceOptions}
-          value={blanks.surfaceA}
-          onChange={(id) => setBlank('surfaceA', id)}
-        />
-        <ChipRow
-          label="이동 거리"
-          options={distanceOptions}
-          value={blanks.distanceA}
-          onChange={(id) => setBlank('distanceA', id)}
-        />
-        <ChipRow
-          label="비교 표면"
-          options={surfaceOptions}
-          value={blanks.surfaceB}
-          onChange={(id) => setBlank('surfaceB', id)}
-        />
-        <ChipRow
-          label="비교 말"
-          options={COMPARE_OPTIONS}
-          value={blanks.compareWord}
-          onChange={(id) => setBlank('compareWord', id)}
-        />
-      </BlankGroup>
-
-      <BlankGroup
-        legend="마찰의 역할"
-        sentence="이 결과는 마찰이 물체의 운동을 ___하는 데 영향을 주었다는 근거입니다."
-      >
-        <ChipRow
-          label="역할"
-          options={EFFECT_OPTIONS}
-          value={blanks.effectWord}
-          onChange={(id) => setBlank('effectWord', id)}
-        />
-      </BlankGroup>
-
-      <BlankGroup
-        legend="마무리 문장"
-        sentence="같은 조건에서 ___ 표면의 물체가 ___cm 이동했습니다. 이는 운동을 방해하는 마찰의 영향으로 ___했다고 설명할 수 있습니다."
+        legend="문장 2 · 결과와 설명"
+        sentence="같은 조건에서 ___ 표면의 물체가 ___cm 이동했습니다. 마찰 때문에 ___다고 말할 수 있고, 마찰은 운동을 ___는 힘입니다."
       >
         <ChipRow
           label="표면"
@@ -265,10 +173,16 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
           onChange={(id) => setBlank('closeDistance', id)}
         />
         <ChipRow
-          label="설명"
+          label="무슨 일"
           options={CLOSE_EFFECT}
           value={blanks.closeEffect}
           onChange={(id) => setBlank('closeEffect', id)}
+        />
+        <ChipRow
+          label="마찰의 역할"
+          options={EFFECT_OPTIONS}
+          value={blanks.effectWord}
+          onChange={(id) => setBlank('effectWord', id)}
         />
       </BlankGroup>
 
@@ -291,7 +205,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
       <div className="ff-actions">
         {onBack ? (
           <button type="button" className="ff-btn" onClick={onBack}>
-            미션 허브
+            미션 모음
           </button>
         ) : null}
         <button type="button" className="ff-btn" onClick={handleCopy}>
@@ -346,7 +260,7 @@ function ChipRow({
           <button
             key={opt.id}
             type="button"
-            className={`ff-btn${value === opt.id ? ' is-active' : ''}`}
+            className={`ff-btn ff-btn-choice${value === opt.id ? ' is-active' : ''}`}
             aria-pressed={value === opt.id}
             onClick={() => onChange(opt.id)}
           >

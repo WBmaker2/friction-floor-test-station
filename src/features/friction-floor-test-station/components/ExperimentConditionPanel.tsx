@@ -129,7 +129,7 @@ export function ExperimentConditionPanel({
       <div className="ff-actions">
         {onBack ? (
           <button type="button" className="ff-btn" onClick={onBack}>
-            미션 허브
+            미션 모음
           </button>
         ) : null}
         <button

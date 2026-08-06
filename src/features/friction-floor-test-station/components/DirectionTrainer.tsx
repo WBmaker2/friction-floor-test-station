@@ -108,7 +108,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
           <div className="ff-actions">
             {onBack ? (
               <button type="button" className="ff-btn" onClick={onBack}>
-                미션 허브
+                미션 모음
               </button>
             ) : null}
             <button
@@ -138,7 +138,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
               className="ff-btn ff-btn-primary"
               onClick={onComplete}
             >
-              미션 완료 · 허브로
+              미션 완료 · 모음으로
             </button>
           </div>
         </>

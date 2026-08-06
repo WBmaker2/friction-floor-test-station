@@ -6,6 +6,10 @@ import { DesignCritiquePanel } from './components/DesignCritiquePanel'
 import { DirectionTrainer } from './components/DirectionTrainer'
 import { ExperimentConditionPanel } from './components/ExperimentConditionPanel'
 import { MissionHub } from './components/MissionHub'
+import {
+  MissionStepBar,
+  stepsForMission,
+} from './components/MissionStepBar'
 import { ObservationTable } from './components/ObservationTable'
 import { PredictionPanel } from './components/PredictionPanel'
 import { ReportCard } from './components/ReportCard'
@@ -114,7 +118,7 @@ export function FrictionFloorTestStationApp() {
             <h1>화면: condition</h1>
             <p>미션 ID: {mid}</p>
             <button type="button" className="ff-btn" onClick={experiment.goHub}>
-              미션 허브로
+              미션 모음으로
             </button>
           </section>
         )
@@ -162,7 +166,7 @@ export function FrictionFloorTestStationApp() {
             <h1>화면: predict</h1>
             <p>미션 ID: {mid === null ? '없음' : mid}</p>
             <button type="button" className="ff-btn" onClick={experiment.goHub}>
-              미션 허브로
+              미션 모음으로
             </button>
           </section>
         )
@@ -208,7 +212,7 @@ export function FrictionFloorTestStationApp() {
             <h1>화면: track</h1>
             <p>미션 ID: {mid === null ? '없음' : mid}</p>
             <button type="button" className="ff-btn" onClick={experiment.goHub}>
-              미션 허브로
+              미션 모음으로
             </button>
           </section>
         )
@@ -231,7 +235,7 @@ export function FrictionFloorTestStationApp() {
             <h1>화면: record</h1>
             <p>미션 ID: {mid === null ? '없음' : mid}</p>
             <button type="button" className="ff-btn" onClick={experiment.goHub}>
-              미션 허브로
+              미션 모음으로
             </button>
           </section>
         )
@@ -252,7 +256,7 @@ export function FrictionFloorTestStationApp() {
             <h1>화면: {experiment.screen}</h1>
             <p>미션 ID: {mid === null ? '없음' : mid}</p>
             <button type="button" className="ff-btn" onClick={experiment.goHub}>
-              미션 허브로
+              미션 모음으로
             </button>
           </section>
         )
@@ -267,6 +271,14 @@ export function FrictionFloorTestStationApp() {
         <div className="ff-feedback" role="status">
           {experiment.feedback}
         </div>
+      ) : null}
+      {mid !== null &&
+      experiment.screen !== 'start' &&
+      experiment.screen !== 'hub' ? (
+        <MissionStepBar
+          steps={stepsForMission(mid)}
+          current={experiment.screen}
+        />
       ) : null}
       {body}
       <ChangelogModal

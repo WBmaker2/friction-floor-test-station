@@ -3,16 +3,29 @@ import type { SurfaceCard as SurfaceCardData } from '../../../data/types'
 import type { Prediction } from '../useFrictionExperiment'
 
 const DISTANCE_BANDS = [
-  { id: 'far', label: '멀리' },
-  { id: 'mid', label: '중간' },
-  { id: 'short', label: '짧게' },
+  { id: 'far', label: '멀리', hint: '멀리까지 갈 것 같아요' },
+  { id: 'mid', label: '중간', hint: '중간쯤 갈 것 같아요' },
+  { id: 'short', label: '짧게', hint: '금방 멈출 것 같아요' },
 ] as const
 
-const STOP_ZONES = [1, 2, 3, 4, 5] as const
+/** 거리 밴드 → 내부용 멈춤 구역(결과 비교용, 학생에게 묻지 않음) */
+const BAND_TO_ZONE: Record<string, number> = {
+  far: 5,
+  mid: 3,
+  short: 2,
+}
 
 const MASS_PREDICT_TARGETS = [
-  { id: 'light', label: '가벼움', description: '가벼운 물체 · 같은 플라스틱 · 같은 밀기 힘' },
-  { id: 'medium', label: '보통 질량', description: '보통 질량 물체 · 같은 플라스틱 · 같은 밀기 힘' },
+  {
+    id: 'light',
+    label: '가벼움',
+    description: '가벼운 물체 · 같은 플라스틱 · 같은 밀기 힘',
+  },
+  {
+    id: 'medium',
+    label: '보통 질량',
+    description: '보통 질량 물체 · 같은 플라스틱 · 같은 밀기 힘',
+  },
 ] as const
 
 type PredictTarget = {
@@ -47,57 +60,29 @@ export function PredictionPanel({
         description: s.description,
       }))
 
-  const [drafts, setDrafts] = useState<
-    Record<string, { distanceBand: string; stopZone: number | null }>
-  >(() => {
-    const initial: Record<
-      string,
-      { distanceBand: string; stopZone: number | null }
-    > = {}
+  const [drafts, setDrafts] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {}
     for (const target of targets) {
-      const existing = predictions[target.id]
-      initial[target.id] = {
-        distanceBand: existing?.distanceBand ?? '',
-        stopZone: existing?.stopZone ?? null,
-      }
+      initial[target.id] = predictions[target.id]?.distanceBand ?? ''
     }
     return initial
   })
   const [error, setError] = useState<string | null>(null)
 
-  function updateDraft(
-    targetId: string,
-    patch: Partial<{ distanceBand: string; stopZone: number | null }>,
-  ) {
-    setDrafts((prev) => ({
-      ...prev,
-      [targetId]: { ...prev[targetId], ...patch },
-    }))
-    setError(null)
-  }
-
   function handleSubmit() {
     for (const target of targets) {
-      const draft = drafts[target.id]
-      if (!draft?.distanceBand) {
+      const band = drafts[target.id]
+      if (!band) {
         setError(
           mission4
-            ? '가벼움·보통 질량 각각에 대해 예상 거리(멀리/중간/짧게)를 골라 주세요.'
-            : '모든 표면에 대해 예상 거리(멀리/중간/짧게)를 골라 주세요.',
-        )
-        return
-      }
-      if (draft.stopZone === null) {
-        setError(
-          mission4
-            ? '가벼움·보통 질량 각각에 대해 예상 멈춤 구역(1~5)을 골라 주세요.'
-            : '모든 표면에 대해 예상 멈춤 구역(1~5)을 골라 주세요.',
+            ? '가벼움·보통 질량마다 「멀리 / 중간 / 짧게」를 골라 주세요.'
+            : '모든 표면에 「멀리 / 중간 / 짧게」를 골라 주세요.',
         )
         return
       }
       onSetPrediction(target.id, {
-        distanceBand: draft.distanceBand,
-        stopZone: draft.stopZone,
+        distanceBand: band,
+        stopZone: BAND_TO_ZONE[band] ?? 3,
       })
     }
     onSubmit()
@@ -107,58 +92,41 @@ export function PredictionPanel({
     <section className="ff-predict" aria-labelledby="ff-predict-title">
       <p className="ff-eyebrow">미션 {missionId} · 예측</p>
       <h1 id="ff-predict-title">
-        {mission4 ? '질량별 결과 예측' : '표면별 결과 예측'}
+        {mission4 ? '얼마나 멀리 갈까?' : '얼마나 멀리 갈까?'}
       </h1>
       <p className="ff-note">
         {mission4
-          ? '같은 표면(플라스틱)·같은 밀기 힘에서 질량만 바꿉니다. 가벼움과 보통 질량일 때 얼마나 멀리 갈지 각각 예상해 보세요.'
-          : '같은 물체·같은 밀기 힘에서 표면만 바꿉니다. 각 표면에서 얼마나 멀리 갈지 예상해 보세요.'}
+          ? '같은 바닥에서 무거운 것과 가벼운 것만 바꿔 볼 거예요. 각각 얼마나 멀리 갈지 골라 보세요.'
+          : '같은 물체·같은 힘으로 밀어요. 바닥만 바꿉니다. 각 바닥에서 얼마나 멀리 갈지 골라 보세요.'}
       </p>
 
       <ul className="ff-predict-list">
         {targets.map((target) => {
-          const draft = drafts[target.id] ?? {
-            distanceBand: '',
-            stopZone: null,
-          }
+          const band = drafts[target.id] ?? ''
           return (
             <li key={target.id} className="ff-predict-item">
               <h2 className="ff-predict-surface">{target.label}</h2>
               <p className="ff-note">{target.description}</p>
 
               <fieldset className="ff-dir-fieldset">
-                <legend>예상 이동 거리</legend>
-                <div className="ff-dir-choices">
-                  {DISTANCE_BANDS.map((band) => (
+                <legend>예상 이동</legend>
+                <div className="ff-dir-choices ff-predict-bands">
+                  {DISTANCE_BANDS.map((option) => (
                     <button
-                      key={band.id}
+                      key={option.id}
                       type="button"
-                      className={`ff-btn${draft.distanceBand === band.id ? ' is-active' : ''}`}
-                      aria-pressed={draft.distanceBand === band.id}
-                      onClick={() =>
-                        updateDraft(target.id, { distanceBand: band.id })
-                      }
+                      className={`ff-btn ff-btn-choice${band === option.id ? ' is-active' : ''}`}
+                      aria-pressed={band === option.id}
+                      onClick={() => {
+                        setDrafts((prev) => ({
+                          ...prev,
+                          [target.id]: option.id,
+                        }))
+                        setError(null)
+                      }}
                     >
-                      {band.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset className="ff-dir-fieldset">
-                <legend>예상 멈춤 구역</legend>
-                <div className="ff-dir-choices">
-                  {STOP_ZONES.map((zone) => (
-                    <button
-                      key={zone}
-                      type="button"
-                      className={`ff-btn${draft.stopZone === zone ? ' is-active' : ''}`}
-                      aria-pressed={draft.stopZone === zone}
-                      onClick={() =>
-                        updateDraft(target.id, { stopZone: zone })
-                      }
-                    >
-                      {zone}
+                      <span className="ff-btn-choice-label">{option.label}</span>
+                      <span className="ff-btn-choice-hint">{option.hint}</span>
                     </button>
                   ))}
                 </div>

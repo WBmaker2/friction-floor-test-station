@@ -21,7 +21,7 @@ export function StartScreen({ onStart, onHub, onChangelog }: StartScreenProps) {
           시작하기
         </button>
         <button type="button" className="ff-btn" onClick={onHub}>
-          미션 허브
+          미션 모음
         </button>
         <button type="button" className="ff-btn" onClick={onChangelog}>
           업데이트 내역
