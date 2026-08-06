@@ -304,11 +304,9 @@ export function TestTrack({
         ) : null}
 
         {displayResult && !running ? (
-          <div className="ff-direction-arrows" aria-hidden="true">
-            <span className="ff-arrow ff-arrow-motion" data-dir="right">
-              멈춤 (운동 끝)
-            </span>
-          </div>
+          <p className="ff-status-caption" role="status">
+            지금 물체는 멈춘 상태예요
+          </p>
         ) : null}
 
         <div className="ff-test-result" role="status">

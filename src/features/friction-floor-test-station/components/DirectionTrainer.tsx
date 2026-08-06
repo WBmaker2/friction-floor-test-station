@@ -38,18 +38,26 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
 
       <div
         className="ff-direction-scene"
-        aria-label="물체가 오른쪽으로 움직이는 장면"
+        aria-label={
+          passed
+            ? '물체가 멈춘 장면'
+            : '물체가 오른쪽으로 움직이는 장면'
+        }
       >
         <div className="ff-direction-track" aria-hidden="true">
-          <div className="ff-direction-object">■</div>
-        </div>
-        <p className="ff-direction-caption">물체 → 오른쪽 이동</p>
-        {passed ? (
-          <div className="ff-direction-arrows" aria-hidden="true">
-            <span className="ff-arrow ff-arrow-motion" data-dir="right">
-              멈춤 (운동 끝)
-            </span>
+          <div
+            className={`ff-direction-object${passed ? ' is-stopped' : ''}`}
+          >
+            ■
           </div>
+        </div>
+        <p className="ff-direction-caption">
+          {passed ? '물체 · 멈춤' : '물체 → 오른쪽 이동'}
+        </p>
+        {passed ? (
+          <p className="ff-status-caption" role="status">
+            지금 물체는 멈춘 상태예요
+          </p>
         ) : null}
       </div>
 

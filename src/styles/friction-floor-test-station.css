@@ -303,6 +303,10 @@ button, .ff-card {
   color: var(--ff-ink);
   animation: ff-slide-right 2.4s ease-in-out infinite alternate;
 }
+.ff-direction-object.is-stopped {
+  animation: none;
+  left: 72%;
+}
 .ff-direction-caption {
   margin: 0;
   color: var(--ff-muted);
@@ -329,6 +333,18 @@ button, .ff-card {
 .ff-arrow-friction {
   border: 2px dashed var(--ff-accent);
   background: #e6f3f3;
+}
+/* Non-interactive stopped-state caption (not button-like) */
+.ff-status-caption {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ff-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  pointer-events: none;
+  user-select: none;
 }
 .ff-dir-fieldset {
   border: 1px solid var(--ff-border);
@@ -448,7 +464,8 @@ button, .ff-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ff-direction-object {
+  .ff-direction-object,
+  .ff-direction-object.is-stopped {
     animation: none;
     left: 72%;
   }
