@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Avoid cancelling an in-flight Pages deployment (can leave SHA stuck as cancelled).
+  cancel-in-progress: false
 
 jobs:
   build:
