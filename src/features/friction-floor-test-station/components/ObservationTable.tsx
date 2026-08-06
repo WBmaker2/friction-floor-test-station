@@ -32,7 +32,6 @@ const MISSION2_CATEGORIES = [
   { id: 'farther', label: '더 멀리 이동' },
   { id: 'middle', label: '중간 정도 이동' },
   { id: 'sooner', label: '더 빨리 멈춤' },
-  { id: 'similar', label: '비슷함' },
 ] as const
 
 type CategoryId = (typeof MISSION2_CATEGORIES)[number]['id']
@@ -128,7 +127,7 @@ function sameSet(a: string[], b: string[]): boolean {
 }
 
 function emptyAssignments(): Record<CategoryId, string[]> {
-  return { farther: [], middle: [], sooner: [], similar: [] }
+  return { farther: [], middle: [], sooner: [] }
 }
 
 function rowLabel(
@@ -217,11 +216,9 @@ export function ObservationTable({
     const allPlaced = REQUIRED_SURFACES.every((id) => placed.has(id))
     const fartherOk = sameSet(assignments.farther, ['plastic'])
     const middleOk = sameSet(assignments.middle, ['wood'])
-    const shortOrSimilar =
-      sameSet(assignments.similar, ['rubber', 'fabric']) ||
-      sameSet(assignments.sooner, ['rubber', 'fabric'])
+    const soonerOk = sameSet(assignments.sooner, ['rubber', 'fabric'])
 
-    if (!allPlaced || !fartherOk || !middleOk || !shortOrSimilar) {
+    if (!allPlaced || !fartherOk || !middleOk || !soonerOk) {
       setFeedback(FEEDBACK_RULES['distance-only'])
       return
     }
@@ -327,8 +324,8 @@ export function ObservationTable({
           <h2 className="ff-compare-title">결과 분류</h2>
           <p className="ff-note">
             네 표면을 모두 분류하세요. 플라스틱은 &lsquo;더 멀리&rsquo;, 나무판은
-            &lsquo;중간&rsquo;, 고무·천은 &lsquo;더 빨리 멈춤&rsquo; 또는
-            &lsquo;비슷함&rsquo;에 넣으세요.
+            &lsquo;중간&rsquo;, 고무·천은 &lsquo;더 빨리 멈춤&rsquo;에 넣으세요.
+            거리와 멈춤 구역 숫자를 보고 골라 주세요.
           </p>
           <ul className="ff-classify-list">
             {MISSION2_CATEGORIES.map((category) => (
