@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 상태 | 설계 승인됨 (구현 계획 대기) |
+| 상태 | 구현·개선 반영됨 (2026-08-22) |
 | 작성일 | 2026-07-27 |
 | 근거 문서 | `2026-07-27-friction-floor-test-station-mvp.md` |
 | 대상 | 초등 3~4학년 과학 |
@@ -62,6 +62,9 @@ src/
     variableControl.ts
     missionProgress.ts
     accessibilityLabels.ts
+    predictionFeedback.ts
+    reportValidation.ts
+    observationRecord.ts
   features/friction-floor-test-station/
     FrictionFloorTestStationApp.tsx
     useFrictionExperiment.ts
@@ -77,8 +80,13 @@ src/
       DirectionTrainer.tsx
       DesignCritiquePanel.tsx
       ChangelogModal.tsx
+      ChoiceBlock.tsx
+      observationContent.ts
+      missionSteps.ts
   styles/
     friction-floor-test-station.css
+    friction-floor-direction.css
+    friction-floor-ui.css
 ```
 
 규칙: 시험 엔진·데이터·UI 분리. 단일 파일 500줄 이하.
@@ -314,7 +322,9 @@ type FrictionMission = {
 - 접근성·업데이트 내역·파일 500줄 이하.
 - 단위·콘텐츠·UI 스모크 통과.
 
-## 10. 구현 순서 (계획 단계용)
+## 10. 초기 구현 순서 (완료)
+
+초기 구현 순서는 현재 소스에 반영되었습니다. 2026-08-22의 학습·접근성·품질 개선 순서는 최신 개선 구현 계획을 따릅니다.
 
 1. Vite+React+TS 스캐폴드와 실험실 스테이션 CSS 토큰
 2. 표면·미션·고정 결과·피드백 데이터 + 단위 테스트 뼈대

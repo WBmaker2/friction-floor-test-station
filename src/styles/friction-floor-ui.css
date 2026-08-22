@@ -1,0 +1,249 @@
+/* Orientation and focus */
+.ff-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 30;
+  transform: translateY(-180%);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.35rem;
+  background: var(--ff-ink);
+  color: #fff;
+  text-decoration: none;
+}
+.ff-skip-link:focus {
+  transform: translateY(0);
+}
+main:focus {
+  outline: none;
+}
+
+/* A small, visible cue for the next learning action. */
+.gi-pulse {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  animation: gi-pulse 2.2s ease-in-out infinite;
+}
+.gi-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -0.3rem;
+  z-index: -1;
+  border: 2px solid rgba(13, 122, 122, 0.55);
+  border-radius: 0.55rem;
+  pointer-events: none;
+  animation: gi-pulse-aura 2.2s ease-in-out infinite;
+}
+@keyframes gi-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 122, 122, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 0.22rem rgba(13, 122, 122, 0.16);
+  }
+}
+@keyframes gi-pulse-aura {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+/* Start screen: one tactile lab visual anchors the first viewport. */
+.ff-start {
+  display: grid;
+  gap: 1.25rem;
+  min-height: min(34rem, calc(100svh - 4rem));
+  align-content: center;
+}
+.ff-start-copy {
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+}
+.ff-start-copy h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.ff-start-copy .ff-concept,
+.ff-start-copy .ff-note {
+  margin: 0;
+}
+.ff-lab-visual {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  align-content: center;
+  min-height: 18rem;
+  padding: 1.25rem;
+  border: 1px solid rgba(138, 160, 173, 0.8);
+  border-radius: 0.8rem;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(226, 237, 242, 0.72)),
+    repeating-linear-gradient(0deg, transparent 0 2.2rem, rgba(74, 93, 104, 0.08) 2.25rem);
+  box-shadow: 0 1rem 2.5rem rgba(26, 43, 51, 0.12);
+  overflow: hidden;
+}
+.ff-lab-visual::before,
+.ff-lab-visual::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ff-lab-visual::before {
+  width: 12rem;
+  height: 12rem;
+  top: -5rem;
+  right: -3rem;
+  background: rgba(42, 157, 157, 0.13);
+}
+.ff-lab-visual::after {
+  width: 7rem;
+  height: 7rem;
+  bottom: -3rem;
+  left: -2rem;
+  background: rgba(201, 138, 74, 0.12);
+}
+.ff-lab-visual-meta,
+.ff-lab-legend {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--ff-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+.ff-lab-surface {
+  position: relative;
+  z-index: 1;
+  height: 2rem;
+  border: 1px solid #9b734e;
+  border-radius: 0.35rem;
+  background:
+    repeating-linear-gradient(90deg, #c4a574 0 0.25rem, #a98455 0.25rem 0.5rem, #d2b48c 0.5rem 0.85rem);
+  box-shadow: inset 0 -0.25rem 0 rgba(92, 61, 40, 0.18);
+}
+.ff-lab-lane {
+  position: relative;
+  z-index: 1;
+  height: 5.5rem;
+  border: 1px solid var(--ff-border);
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(180deg, #d8e4eb 0%, var(--ff-track) 55%, #b7c8d2 100%);
+  overflow: hidden;
+}
+.ff-lab-lane::after {
+  content: "";
+  position: absolute;
+  inset: 50% 7% auto;
+  border-top: 2px dashed rgba(74, 93, 104, 0.35);
+}
+.ff-lab-start-mark,
+.ff-lab-stop-mark {
+  position: absolute;
+  top: 0.55rem;
+  color: var(--ff-muted);
+  font-size: 0.7rem;
+}
+.ff-lab-start-mark {
+  left: 7%;
+}
+.ff-lab-stop-mark {
+  right: 7%;
+}
+.ff-lab-block {
+  position: absolute;
+  top: 50%;
+  left: 47%;
+  z-index: 2;
+  width: 2.35rem;
+  height: 1.7rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid #5c3d28;
+  border-radius: 0.25rem;
+  background: linear-gradient(145deg, #d4a574, #a67c52 55%, #8b5e3c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0.25rem 0 rgba(26, 43, 51, 0.22);
+}
+.ff-lab-legend {
+  justify-content: flex-start;
+  gap: 1rem;
+  letter-spacing: 0;
+}
+.ff-lab-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ff-lab-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+.ff-lab-dot--motion {
+  background: var(--ff-ink);
+}
+.ff-lab-dot--friction {
+  background: var(--ff-accent);
+}
+
+/* Student-entered observation values and prediction reflection */
+.ff-record-input {
+  width: min(8rem, 100%);
+  min-height: var(--ff-touch-min);
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--ff-border);
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--ff-ink);
+  font: inherit;
+}
+.ff-record-input:focus-visible {
+  outline: 3px solid var(--ff-accent);
+  outline-offset: 2px;
+}
+.ff-prediction-feedback {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-left: 4px solid var(--ff-accent);
+  background: #e6f3f3;
+  line-height: 1.45;
+}
+.ff-prediction-feedback.is-different {
+  border-left-color: #c98a4a;
+  background: #f7e8d8;
+}
+
+@media (max-width: 48rem) {
+  .ff-start {
+    min-height: auto;
+  }
+  .ff-lab-visual {
+    min-height: 15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gi-pulse,
+  .gi-pulse::after {
+    animation: none;
+  }
+  .gi-pulse::after {
+    opacity: 0.45;
+    transform: none;
+  }
+}

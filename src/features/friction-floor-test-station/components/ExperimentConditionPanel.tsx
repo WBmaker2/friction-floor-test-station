@@ -134,7 +134,7 @@ export function ExperimentConditionPanel({
         ) : null}
         <button
           type="button"
-          className="ff-btn ff-btn-primary"
+          className="ff-btn ff-btn-primary gi-pulse"
           onClick={onNext}
           disabled={!canAdvance}
         >

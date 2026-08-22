@@ -9,7 +9,7 @@
   --ff-motion: right;
   --ff-friction: left;
   --ff-touch-min: 44px;
-  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 body {
   margin: 0;
@@ -36,7 +36,7 @@ button, .ff-card {
 }
 
 .ff-app {
-  max-width: 42rem;
+  max-width: 56rem;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 3rem;
 }
@@ -273,67 +273,6 @@ button, .ff-card {
     );
 }
 
-/* Direction trainer */
-.ff-direction {
-  display: grid;
-  gap: 1rem;
-}
-.ff-direction-scene {
-  padding: 1rem;
-  border: 1px solid var(--ff-border);
-  background: var(--ff-surface);
-  border-radius: 0.4rem;
-  display: grid;
-  gap: 0.75rem;
-}
-.ff-direction-track {
-  position: relative;
-  height: 3.25rem;
-  background: var(--ff-track);
-  border-radius: 0.25rem;
-  overflow: hidden;
-}
-.ff-direction-object {
-  position: absolute;
-  top: 50%;
-  left: 8%;
-  transform: translateY(-50%);
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--ff-ink);
-  animation: ff-slide-right 2.4s ease-in-out infinite alternate;
-}
-.ff-direction-object.is-stopped {
-  animation: none;
-  left: 72%;
-}
-.ff-direction-caption {
-  margin: 0;
-  color: var(--ff-muted);
-  font-size: 0.95rem;
-}
-.ff-direction-arrows {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-}
-.ff-arrow {
-  padding: 0.35rem 0.65rem;
-  border-radius: 0.25rem;
-  font-size: 0.95rem;
-  min-height: var(--ff-touch-min);
-  display: inline-flex;
-  align-items: center;
-}
-.ff-arrow-motion {
-  border: 2px solid var(--ff-ink);
-  background: #eef3f6;
-}
-.ff-arrow-friction {
-  border: 2px dashed var(--ff-accent);
-  background: #e6f3f3;
-}
 /* Non-interactive stopped-state caption (not button-like) */
 .ff-status-caption {
   margin: 0;
@@ -454,32 +393,6 @@ button, .ff-card {
   margin: 0;
 }
 
-@keyframes ff-slide-right {
-  from {
-    left: 8%;
-  }
-  to {
-    left: 72%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ff-direction-object,
-  .ff-direction-object.is-stopped {
-    animation: none;
-    left: 72%;
-  }
-  .ff-direction-track::before {
-    content: "출발";
-    position: absolute;
-    left: 8%;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.75rem;
-    color: var(--ff-muted);
-  }
-}
-
 /* Wide layout helpers */
 .ff-lab-split {
   display: grid;
@@ -487,7 +400,7 @@ button, .ff-card {
   gap: 1.25rem;
   align-items: start;
 }
-@media (max-width: 920px) {
+@media (max-width: 48rem) {
   .ff-lab-split {
     grid-template-columns: 1fr;
   }

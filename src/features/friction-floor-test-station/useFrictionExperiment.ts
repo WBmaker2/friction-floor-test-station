@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FRICTION_MISSIONS } from '../../data/frictionMissions'
 import type { MissionId, Screen, TrialQuery, TrialResult } from '../../data/types'
 import { getTrialResult } from '../../lib/frictionTrial'
@@ -39,6 +39,16 @@ export function useFrictionExperiment() {
     ...sessionDefaults,
     changelogOpen: false,
   })
+  const trialTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (trialTimerRef.current !== null) {
+        window.clearTimeout(trialTimerRef.current)
+        trialTimerRef.current = null
+      }
+    }
+  }, [])
 
   const goStart = useCallback(() => {
     setState((s) => ({
@@ -125,7 +135,11 @@ export function useFrictionExperiment() {
         return { ...s, feedback: message, running: false }
       }
     })
-    window.setTimeout(() => {
+    if (trialTimerRef.current !== null) {
+      window.clearTimeout(trialTimerRef.current)
+    }
+    trialTimerRef.current = window.setTimeout(() => {
+      trialTimerRef.current = null
       setState((s) => (s.running ? { ...s, running: false } : s))
     }, 1600)
   }, [])

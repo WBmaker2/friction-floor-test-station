@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { FRICTION_MISSIONS } from '../../data/frictionMissions'
 import type { Screen } from '../../data/types'
 import { ChangelogModal } from './components/ChangelogModal'
@@ -6,10 +6,8 @@ import { DesignCritiquePanel } from './components/DesignCritiquePanel'
 import { DirectionTrainer } from './components/DirectionTrainer'
 import { ExperimentConditionPanel } from './components/ExperimentConditionPanel'
 import { MissionHub } from './components/MissionHub'
-import {
-  MissionStepBar,
-  stepsForMission,
-} from './components/MissionStepBar'
+import { MissionStepBar } from './components/MissionStepBar'
+import { stepsForMission } from './components/missionSteps'
 import { ObservationTable } from './components/ObservationTable'
 import { PredictionPanel } from './components/PredictionPanel'
 import { ReportCard } from './components/ReportCard'
@@ -36,8 +34,25 @@ function missionSurfaces(missionId: number | null) {
 
 export function FrictionFloorTestStationApp() {
   const experiment = useFrictionExperiment()
+  const mainRef = useRef<HTMLElement>(null)
+  const changelogTriggerRef = useRef<HTMLButtonElement>(null)
+  const lastScreenRef = useRef<Screen | null>(null)
   const surfaces = missionSurfaces(experiment.missionId)
   const mid = experiment.missionId
+
+  useEffect(() => {
+    if (lastScreenRef.current === experiment.screen) return
+    const previousScreen = lastScreenRef.current
+    lastScreenRef.current = experiment.screen
+    if (previousScreen === null) {
+      return
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    const heading = mainRef.current?.querySelector<HTMLElement>('h1')
+    if (!heading) return
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }, [experiment.screen])
 
   let body: ReactNode
   switch (experiment.screen) {
@@ -47,6 +62,7 @@ export function FrictionFloorTestStationApp() {
           onStart={() => experiment.startMission(0)}
           onHub={experiment.goHub}
           onChangelog={experiment.openChangelog}
+          changelogButtonRef={changelogTriggerRef}
         />
       )
       break
@@ -197,6 +213,7 @@ export function FrictionFloorTestStationApp() {
                   : experiment.selectedSurfaceId
             }
             sessionResults={experiment.sessionResults}
+            predictions={experiment.predictions}
             running={experiment.running}
             missionId={mid}
             onSelectSurface={experiment.selectSurface}
@@ -267,23 +284,29 @@ export function FrictionFloorTestStationApp() {
 
   return (
     <div className="ff-app">
-      {experiment.feedback ? (
-        <div className="ff-feedback" role="status">
-          {experiment.feedback}
-        </div>
-      ) : null}
-      {mid !== null &&
-      experiment.screen !== 'start' &&
-      experiment.screen !== 'hub' ? (
-        <MissionStepBar
-          steps={stepsForMission(mid)}
-          current={experiment.screen}
-        />
-      ) : null}
-      {body}
+      <a className="ff-skip-link" href="#main-content">
+        본문으로 건너뛰기
+      </a>
+      <main id="main-content" ref={mainRef}>
+        {experiment.feedback ? (
+          <div className="ff-feedback" aria-live="polite" aria-atomic="true">
+            {experiment.feedback}
+          </div>
+        ) : null}
+        {mid !== null &&
+        experiment.screen !== 'start' &&
+        experiment.screen !== 'hub' ? (
+          <MissionStepBar
+            steps={stepsForMission(mid)}
+            current={experiment.screen}
+          />
+        ) : null}
+        {body}
+      </main>
       <ChangelogModal
         open={experiment.changelogOpen}
         onClose={experiment.closeChangelog}
+        returnFocusRef={changelogTriggerRef}
       />
     </div>
   )

@@ -55,7 +55,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
           {passed ? '물체 · 멈춤' : '물체 → 오른쪽 이동'}
         </p>
         {passed ? (
-          <p className="ff-status-caption" role="status">
+          <p className="ff-status-caption" aria-live="polite">
             지금 물체는 멈춘 상태예요
           </p>
         ) : null}
@@ -108,7 +108,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
           </fieldset>
 
           {feedback ? (
-            <p className="ff-feedback" role="status">
+            <p className="ff-feedback" aria-live="polite">
               {feedback}
             </p>
           ) : null}
@@ -121,7 +121,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
             ) : null}
             <button
               type="button"
-              className="ff-btn ff-btn-primary"
+              className="ff-btn ff-btn-primary gi-pulse"
               onClick={handleCheck}
             >
               확인하기
@@ -130,7 +130,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
         </>
       ) : (
         <>
-          <div className="ff-direction-explain" role="status">
+          <div className="ff-direction-explain" aria-live="polite">
             <p>
               맞아요. 물체가 오른쪽으로 움직일 때 마찰은 왼쪽(운동을 방해하는
               방향)으로 작용합니다.
@@ -143,7 +143,7 @@ export function DirectionTrainer({ onComplete, onBack }: DirectionTrainerProps) 
           <div className="ff-actions">
             <button
               type="button"
-              className="ff-btn ff-btn-primary"
+              className="ff-btn ff-btn-primary gi-pulse"
               onClick={onComplete}
             >
               미션 완료 · 모음으로

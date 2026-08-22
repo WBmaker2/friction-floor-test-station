@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { FRICTION_MISSIONS } from '../../../data/frictionMissions'
 import { SURFACE_CARDS } from '../../../data/surfaceCards'
 import { mission2Results, VIRTUAL_SCOPE_PHRASE } from '../../../data/trialResults'
+import { isMatchingReportPair } from '../../../lib/reportValidation'
 
 type ChipOption = { id: string; label: string }
 
@@ -62,10 +63,6 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
     id: r.surfaceId,
     label: surfaceName(r.surfaceId),
   }))
-  const distanceOptions: ChipOption[] = results.map((r) => ({
-    id: String(r.distanceCm),
-    label: `${r.distanceCm}`,
-  }))
 
   const [blanks, setBlanks] = useState<ReportBlanks>(EMPTY)
   const [copyMessage, setCopyMessage] = useState<string | null>(null)
@@ -77,6 +74,27 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
     setCopyMessage(null)
   }
 
+  function setSurface(value: string) {
+    setBlanks((prev) => ({
+      ...prev,
+      closeSurface: value,
+      closeDistance: null,
+    }))
+    setError(null)
+    setCopyMessage(null)
+  }
+
+  const distanceOptions = useMemo(
+    () =>
+      results
+        .filter((result) => result.surfaceId === blanks.closeSurface)
+        .map((result) => ({
+          id: String(result.distanceCm),
+          label: `${result.distanceCm}`,
+        })),
+    [blanks.closeSurface, results],
+  )
+
   const reportText = useMemo(() => {
     const s1 = `물체는 ${labelOf(DIR_OPTIONS, blanks.motionDir)} 방향으로 움직였고, 마찰은 ${labelOf(DIR_OPTIONS, blanks.frictionDir)} 방향으로 작용했습니다.`
     const s2 = `같은 조건에서 ${labelOf(surfaceOptions, blanks.closeSurface)} 표면의 물체가 ${labelOf(distanceOptions, blanks.closeDistance)}cm 이동했습니다. 이는 운동을 방해하는 마찰의 영향으로 ${labelOf(CLOSE_EFFECT, blanks.closeEffect)}다고 설명할 수 있습니다. 마찰이 운동을 ${labelOf(EFFECT_OPTIONS, blanks.effectWord)}는 근거입니다.`
@@ -84,12 +102,26 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
   }, [blanks, surfaceOptions, distanceOptions])
 
   const allFilled = Object.values(blanks).every((v) => v !== null)
+  const hasMatchingResult = isMatchingReportPair(
+    results,
+    blanks.closeSurface,
+    blanks.closeDistance,
+  )
+
+  function validateReport(): boolean {
+    if (!allFilled) {
+      setError('두 문장의 빈칸을 모두 채워 주세요.')
+      return false
+    }
+    if (!hasMatchingResult) {
+      setError('선택한 표면과 이동 거리가 같은 결과 행인지 확인해 주세요.')
+      return false
+    }
+    return true
+  }
 
   async function handleCopy() {
-    if (!allFilled) {
-      setError('빈칸을 모두 채운 뒤 복사해 주세요.')
-      return
-    }
+    if (!validateReport()) return
     try {
       await navigator.clipboard.writeText(reportText)
       setCopyMessage('보고서를 복사했습니다.')
@@ -101,10 +133,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
   }
 
   function handleComplete() {
-    if (!allFilled) {
-      setError('두 문장의 빈칸을 모두 채워 주세요.')
-      return
-    }
+    if (!validateReport()) return
     onComplete()
   }
 
@@ -164,14 +193,20 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
           label="표면"
           options={surfaceOptions}
           value={blanks.closeSurface}
-          onChange={(id) => setBlank('closeSurface', id)}
+          onChange={setSurface}
         />
-        <ChipRow
-          label="거리"
-          options={distanceOptions}
-          value={blanks.closeDistance}
-          onChange={(id) => setBlank('closeDistance', id)}
-        />
+        {blanks.closeSurface ? (
+          <ChipRow
+            label="거리"
+            options={distanceOptions}
+            value={blanks.closeDistance}
+            onChange={(id) => setBlank('closeDistance', id)}
+          />
+        ) : (
+          <p className="ff-note ff-field-hint">
+            먼저 표면을 고르면 그 표면의 이동 거리만 선택할 수 있어요.
+          </p>
+        )}
         <ChipRow
           label="무슨 일"
           options={CLOSE_EFFECT}
@@ -186,18 +221,18 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
         />
       </BlankGroup>
 
-      <div className="ff-report-preview" role="status">
+      <div className="ff-report-preview">
         <h2 className="ff-compare-title">결과 카드 미리보기</h2>
         <pre className="ff-report-text">{reportText}</pre>
       </div>
 
       {error ? (
-        <p className="ff-feedback" role="status">
+        <p className="ff-feedback" aria-live="polite">
           {error}
         </p>
       ) : null}
       {copyMessage ? (
-        <p className="ff-note" role="status">
+        <p className="ff-note" aria-live="polite">
           {copyMessage}
         </p>
       ) : null}
@@ -213,7 +248,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
         </button>
         <button
           type="button"
-          className="ff-btn ff-btn-primary"
+          className="ff-btn ff-btn-primary gi-pulse"
           onClick={handleComplete}
         >
           미션 완료

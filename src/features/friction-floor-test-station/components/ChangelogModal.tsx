@@ -1,20 +1,31 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { CHANGELOG } from '../../../data/changelog'
 
 type ChangelogModalProps = {
   open: boolean
   onClose: () => void
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 const FOCUSABLE =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
-export function ChangelogModal({ open, onClose }: ChangelogModalProps) {
+export function ChangelogModal({
+  open,
+  onClose,
+  returnFocusRef,
+}: ChangelogModalProps) {
   const modalRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const wasOpenRef = useRef(false)
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      if (wasOpenRef.current) returnFocusRef?.current?.focus()
+      return
+    }
+
+    wasOpenRef.current = true
 
     closeRef.current?.focus()
 
@@ -44,7 +55,7 @@ export function ChangelogModal({ open, onClose }: ChangelogModalProps) {
 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  }, [open, onClose, returnFocusRef])
 
   if (!open) return null
 

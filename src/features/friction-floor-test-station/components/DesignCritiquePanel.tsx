@@ -129,7 +129,7 @@ export function DesignCritiquePanel({
       </ul>
 
       {feedback ? (
-        <p className="ff-feedback" role="status">
+        <p className="ff-feedback" aria-live="polite">
           {feedback}
         </p>
       ) : null}
@@ -142,7 +142,7 @@ export function DesignCritiquePanel({
         ) : null}
         <button
           type="button"
-          className="ff-btn ff-btn-primary"
+          className="ff-btn ff-btn-primary gi-pulse"
           onClick={handleCheck}
         >
           확인하기

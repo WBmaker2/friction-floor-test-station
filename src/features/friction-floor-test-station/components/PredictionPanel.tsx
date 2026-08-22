@@ -137,7 +137,7 @@ export function PredictionPanel({
       </ul>
 
       {error ? (
-        <p className="ff-feedback" role="status">
+        <p className="ff-feedback" aria-live="polite">
           {error}
         </p>
       ) : null}
@@ -150,7 +150,7 @@ export function PredictionPanel({
         ) : null}
         <button
           type="button"
-          className="ff-btn ff-btn-primary"
+          className="ff-btn ff-btn-primary gi-pulse"
           onClick={handleSubmit}
         >
           시험대로

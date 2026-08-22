@@ -25,7 +25,6 @@ export function SurfaceCard({
         <div
           className={patternClass}
           aria-hidden="true"
-          title={surface.visualPattern}
         />
         <h3 className="ff-surface-card-name">{surface.name}</h3>
         <p className="ff-surface-card-desc">{surface.description}</p>
@@ -44,7 +43,6 @@ export function SurfaceCard({
       <div
         className={patternClass}
         aria-hidden="true"
-        title={surface.visualPattern}
       />
       <span className="ff-surface-card-name">{surface.name}</span>
       <span className="ff-surface-card-desc">{surface.description}</span>

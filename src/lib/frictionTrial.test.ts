@@ -32,6 +32,23 @@ describe('getTrialResult', () => {
   })
 
   it('throws when mission 3 query omits pushStrength (ambiguous)', () => {
-    expect(() => getTrialResult(m3(), { surfaceId: 'wood' })).toThrow(/등록되지 않은/)
+    expect(() => getTrialResult(m3(), { surfaceId: 'wood' })).toThrow(
+      /밀기 힘 단계를 선택해 주세요/,
+    )
+  })
+
+  it('throws when mission 4 query omits massLevel (ambiguous)', () => {
+    expect(() => getTrialResult(m4(), { surfaceId: 'plastic' })).toThrow(
+      /질량을 선택해 주세요/,
+    )
+  })
+
+  it('explains when a selected push strength is not registered', () => {
+    expect(() =>
+      getTrialResult(m3(), {
+        surfaceId: 'wood',
+        pushStrength: 'same',
+      }),
+    ).toThrow(/선택한 밀기 힘 결과를 찾지 못했습니다/)
   })
 })

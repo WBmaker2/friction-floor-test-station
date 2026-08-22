@@ -7,6 +7,10 @@ import type {
   TrialResult,
 } from '../../../data/types'
 import { trialAriaLabel } from '../../../lib/accessibilityLabels'
+import {
+  getPredictionFeedback,
+  type PredictionSnapshot,
+} from '../../../lib/predictionFeedback'
 import { SurfaceCard } from './SurfaceCard'
 
 const PUSH_LEVELS: PushCondition['pushStrength'][] = ['weak', 'medium', 'strong']
@@ -27,6 +31,7 @@ type TestTrackProps = {
   surfaces: SurfaceCardData[]
   selectedSurfaceId: string | null
   sessionResults: TrialResult[]
+  predictions?: Record<string, PredictionSnapshot>
   running: boolean
   missionId?: number
   onSelectSurface: (surfaceId: string) => void
@@ -47,6 +52,7 @@ export function TestTrack({
   surfaces,
   selectedSurfaceId,
   sessionResults,
+  predictions,
   running,
   missionId = 1,
   onSelectSurface,
@@ -112,6 +118,16 @@ export function TestTrack({
   const displaySurface = displayResult
     ? surfaces.find((s) => s.id === displayResult.surfaceId) ?? null
     : selected
+
+  const predictionKey = displayResult
+    ? displayResult.massLevel ?? displayResult.surfaceId
+    : null
+  const displayPredictionFeedback = displayResult
+    ? getPredictionFeedback(
+        predictionKey && predictions ? predictions[predictionKey] : undefined,
+        displayResult,
+      )
+    : null
 
   const patternClass = displaySurface
     ? `ff-surface-pattern ff-surface-pattern--${displaySurface.visualPattern}`
@@ -179,7 +195,7 @@ export function TestTrack({
             : '표면을 하나씩 실행하세요.'}
       </p>
 
-      <div className="ff-track-pending" role="status">
+      <div className="ff-track-pending" aria-live="polite">
         {forceMode
           ? allDone
             ? '약하게·보통·세게 시험을 모두 마쳤습니다.'
@@ -269,7 +285,7 @@ export function TestTrack({
         <div
           className={`ff-test-bed ${patternClass}`}
           aria-hidden="true"
-          title={displaySurface?.visualPattern}
+          title={displaySurface ? `${displaySurface.name} 표면` : undefined}
         />
         <div className="ff-test-lane" aria-hidden="true">
           <div className="ff-zone-ruler">
@@ -304,12 +320,12 @@ export function TestTrack({
         ) : null}
 
         {displayResult && !running ? (
-          <p className="ff-status-caption" role="status">
+          <p className="ff-status-caption" aria-live="polite">
             지금 물체는 멈춘 상태예요
           </p>
         ) : null}
 
-        <div className="ff-test-result" role="status">
+        <div className="ff-test-result" aria-live="polite">
           {displayResult ? (
             <>
               <p>
@@ -334,6 +350,18 @@ export function TestTrack({
                   style={{ width: `${Math.min(100, displayResult.distanceCm)}%` }}
                 />
               </div>
+              {displayPredictionFeedback ? (
+                <p
+                  className={`ff-prediction-feedback${displayPredictionFeedback.matched ? ' is-match' : ' is-different'}`}
+                >
+                  <strong>
+                    {displayPredictionFeedback.matched
+                      ? '예측 확인'
+                      : '예측 돌아보기'}
+                  </strong>{' '}
+                  {displayPredictionFeedback.message}
+                </p>
+              ) : null}
               {sessionResults.length > 1 ? (
                 <ul className="ff-result-bars" aria-label="지금까지 결과 비교">
                   {sessionResults.map((row) => (
@@ -373,7 +401,7 @@ export function TestTrack({
         </div>
       </div>
 
-      <p className="ff-track-status" role="status">
+      <p className="ff-track-status" aria-live="polite">
         {statusText}
       </p>
 
@@ -386,17 +414,17 @@ export function TestTrack({
         {!forceMode && !massMode && !allDone ? (
           <button
             type="button"
-            className="ff-btn ff-btn-primary"
+            className="ff-btn ff-btn-primary gi-pulse"
             onClick={handleRun}
             disabled={!selectedSurfaceId || running || selectedAlreadyRun}
           >
             {running ? '실행 중…' : '실행'}
           </button>
         ) : null}
-        {allDone ? (
+        {allDone && !running ? (
           <button
             type="button"
-            className="ff-btn ff-btn-primary"
+            className="ff-btn ff-btn-primary gi-pulse"
             onClick={onNext}
           >
             기록판으로

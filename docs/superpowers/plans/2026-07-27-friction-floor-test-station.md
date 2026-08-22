@@ -1,5 +1,7 @@
 # 마찰 바닥 시험장 Implementation Plan
 
+> 이 문서는 2026-07-27의 구현 계획 원본입니다. 실행 결과와 2026-08-22 개선 범위는 [개선 구현 계획](2026-08-22-friction-floor-test-station-improvement-implementation.md)과 현재 소스·테스트를 기준으로 확인합니다. 아래 체크박스는 당시 계획 작성 시점의 기록입니다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 초등 3~4학년용 서버리스 React 웹앱으로, 표면만 바꾼 가상 마찰 비교 실험(미션 0~5)을 제공한다.
