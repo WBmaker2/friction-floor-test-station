@@ -3,6 +3,10 @@ import { FRICTION_MISSIONS } from '../../data/frictionMissions'
 import type { MissionId, Screen, TrialQuery, TrialResult } from '../../data/types'
 import { getTrialResult } from '../../lib/frictionTrial'
 import { canEnterMission, getMissionLockReason } from '../../lib/missionProgress'
+import {
+  isObservationDraftComplete,
+  type ObservationDraft,
+} from '../../lib/observationRecord'
 
 export type Prediction = { distanceBand: string; stopZone: number }
 
@@ -13,6 +17,8 @@ export type ExperimentState = {
   selectedSurfaceId: string | null
   predictions: Record<string, Prediction>
   sessionResults: TrialResult[]
+  observationDrafts: Record<string, ObservationDraft>
+  confirmedObservationKeys: string[]
   feedback: string | null
   running: boolean
   changelogOpen: boolean
@@ -27,6 +33,8 @@ const sessionDefaults = {
   selectedSurfaceId: null as string | null,
   predictions: {} as Record<string, Prediction>,
   sessionResults: [] as TrialResult[],
+  observationDrafts: {} as Record<string, ObservationDraft>,
+  confirmedObservationKeys: [] as string[],
   feedback: null as string | null,
   running: false,
 }
@@ -112,6 +120,37 @@ export function useFrictionExperiment() {
     [],
   )
 
+  const setObservationDraft = useCallback(
+    (key: string, field: keyof ObservationDraft, value: string) => {
+      setState((s) => ({
+        ...s,
+        observationDrafts: {
+          ...s.observationDrafts,
+          [key]: {
+            distanceCm: s.observationDrafts[key]?.distanceCm ?? '',
+            stopZone: s.observationDrafts[key]?.stopZone ?? '',
+            [field]: value,
+          },
+        },
+        confirmedObservationKeys: s.confirmedObservationKeys.filter(
+          (observationKey) => observationKey !== key,
+        ),
+      }))
+    },
+    [],
+  )
+
+  const confirmObservation = useCallback((key: string) => {
+    setState((s) => {
+      if (!isObservationDraftComplete(s.observationDrafts[key])) return s
+      if (s.confirmedObservationKeys.includes(key)) return s
+      return {
+        ...s,
+        confirmedObservationKeys: [...s.confirmedObservationKeys, key],
+      }
+    })
+  }, [])
+
   const runTrial = useCallback((query: TrialQuery) => {
     setState((s) => {
       if (s.missionId === null) {
@@ -175,6 +214,8 @@ export function useFrictionExperiment() {
     setScreen,
     selectSurface,
     setPrediction,
+    setObservationDraft,
+    confirmObservation,
     runTrial,
     completeMission,
     resetSession,

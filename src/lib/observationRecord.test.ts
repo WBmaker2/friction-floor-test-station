@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { getObservationRecordState } from './observationRecord'
+import {
+  getObservationRecordState,
+  isObservationDraftComplete,
+} from './observationRecord'
 
 const rows = [
   { key: 'plastic-0', distanceCm: 80, stopZone: 5 },
@@ -31,5 +34,16 @@ describe('getObservationRecordState', () => {
         'rubber-1': { distanceCm: '30', stopZone: '2' },
       }),
     ).toBe('correct')
+  })
+})
+
+describe('isObservationDraftComplete', () => {
+  it('treats two non-empty fields as a record ready to confirm', () => {
+    expect(
+      isObservationDraftComplete({ distanceCm: '30', stopZone: '2' }),
+    ).toBe(true)
+    expect(
+      isObservationDraftComplete({ distanceCm: '', stopZone: '2' }),
+    ).toBe(false)
   })
 })

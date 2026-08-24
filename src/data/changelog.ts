@@ -6,6 +6,10 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-08-22',
+    text: '기록 흐름 개선: 시험이 멈춘 직후 같은 화면에서 관찰값을 기록하고, 기록판에서도 입력을 이어서 보도록 연결했습니다.',
+  },
+  {
+    date: '2026-08-22',
     text: '학습 흐름 개선: 예측 결과 피드백, 실제 관찰 기록 입력, 보고서 조합 검증을 추가했습니다.',
   },
   {

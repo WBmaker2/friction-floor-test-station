@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo } from 'react'
 import { VIRTUAL_SCOPE_PHRASE } from '../../../data/trialResults'
 import type {
   PushCondition,
@@ -7,11 +7,15 @@ import type {
   TrialResult,
 } from '../../../data/types'
 import { trialAriaLabel } from '../../../lib/accessibilityLabels'
+import type { ObservationDraft } from '../../../lib/observationRecord'
 import {
   getPredictionFeedback,
   type PredictionSnapshot,
 } from '../../../lib/predictionFeedback'
+import { InlineObservationRecord } from './InlineObservationRecord'
+import { observationKey } from './observationContent'
 import { SurfaceCard } from './SurfaceCard'
+import { TestStage } from './TestStage'
 
 const PUSH_LEVELS: PushCondition['pushStrength'][] = ['weak', 'medium', 'strong']
 const MASS_LEVELS: PushCondition['massLevel'][] = ['light', 'medium']
@@ -39,6 +43,14 @@ type TestTrackProps = {
   onNext: () => void
   onBack?: () => void
   backLabel?: string
+  observationDrafts: Record<string, ObservationDraft>
+  confirmedObservationKeys: string[]
+  onSetObservation: (
+    key: string,
+    field: keyof ObservationDraft,
+    value: string,
+  ) => void
+  onConfirmObservation: (key: string) => void
 }
 
 function surfaceName(
@@ -60,6 +72,10 @@ export function TestTrack({
   onNext,
   onBack,
   backLabel = '이전',
+  observationDrafts,
+  confirmedObservationKeys,
+  onSetObservation,
+  onConfirmObservation,
 }: TestTrackProps) {
   const forceMode = missionId === 3
   const massMode = missionId === 4
@@ -119,6 +135,28 @@ export function TestTrack({
     ? surfaces.find((s) => s.id === displayResult.surfaceId) ?? null
     : selected
 
+  const latestObservationKey = displayResult
+    ? observationKey(displayResult, sessionResults.length - 1)
+    : null
+  const latestObservationDraft = latestObservationKey
+    ? observationDrafts[latestObservationKey]
+    : undefined
+  const latestObservationConfirmed = latestObservationKey
+    ? confirmedObservationKeys.includes(latestObservationKey)
+    : false
+  const canRunNextTrial = !displayResult || latestObservationConfirmed
+  const allObservationsConfirmed = sessionResults.every((result, index) =>
+    confirmedObservationKeys.includes(observationKey(result, index)),
+  )
+  const trialTotal = forceMode
+    ? PUSH_LEVELS.length
+    : massMode
+      ? MASS_LEVELS.length
+      : surfaces.length
+  const confirmedCount = sessionResults.filter((result, index) =>
+    confirmedObservationKeys.includes(observationKey(result, index)),
+  ).length
+
   const predictionKey = displayResult
     ? displayResult.massLevel ?? displayResult.surfaceId
     : null
@@ -128,10 +166,6 @@ export function TestTrack({
         displayResult,
       )
     : null
-
-  const patternClass = displaySurface
-    ? `ff-surface-pattern ff-surface-pattern--${displaySurface.visualPattern}`
-    : 'ff-surface-pattern'
 
   const objectProgress = displayResult
     ? Math.min(90, Math.max(12, displayResult.distanceCm))
@@ -147,25 +181,36 @@ export function TestTrack({
       : '시험대. 아직 실행하지 않았습니다.'
 
   function handleRun() {
-    if (!selectedSurfaceId || running || selectedAlreadyRun) return
+    if (
+      !selectedSurfaceId ||
+      running ||
+      selectedAlreadyRun ||
+      !canRunNextTrial
+    ) {
+      return
+    }
     onRunTrial({ surfaceId: selectedSurfaceId })
   }
 
   function handlePush(pushStrength: PushCondition['pushStrength']) {
-    if (running || testedPush.has(pushStrength)) return
+    if (running || testedPush.has(pushStrength) || !canRunNextTrial) return
     onRunTrial({ surfaceId: 'wood', pushStrength })
   }
 
   function handleMass(massLevel: PushCondition['massLevel']) {
-    if (running || testedMass.has(massLevel)) return
+    if (running || testedMass.has(massLevel) || !canRunNextTrial) return
     onRunTrial({ surfaceId: 'plastic', massLevel })
   }
 
   let statusText = '시험할 표면을 골라 주세요.'
   if (running) {
     statusText = '실행 중… 물체가 움직이는 동안 마찰 방향을 확인하세요.'
-  } else if (allDone) {
+  } else if (displayResult && !latestObservationConfirmed) {
+    statusText = '이번 결과를 기록하면 다음 시험을 진행할 수 있어요.'
+  } else if (allDone && allObservationsConfirmed) {
     statusText = '모든 시험을 마쳤습니다. 기록판으로 이동하세요.'
+  } else if (allDone) {
+    statusText = '모든 시험을 마쳤습니다. 각 결과를 기록해 주세요.'
   } else if (forceMode) {
     const left = PUSH_LEVELS.filter((p) => !testedPush.has(p))
       .map((p) => PUSH_LABELS[p])
@@ -181,6 +226,18 @@ export function TestTrack({
   } else if (selected) {
     statusText = `${selected.name}에서 실행할 준비가 되었습니다.`
   }
+
+  const latestConditionLabel = displayResult
+    ? `${surfaceName(surfaces, displayResult.surfaceId)}${
+        displayResult.pushStrength
+          ? ` · 힘 ${PUSH_LABELS[displayResult.pushStrength] ?? displayResult.pushStrength}`
+          : ''
+      }${
+        displayResult.massLevel
+          ? ` · 질량 ${MASS_LABELS[displayResult.massLevel] ?? displayResult.massLevel}`
+          : ''
+      }`
+    : ''
 
   return (
     <section className="ff-track" aria-labelledby="ff-track-title">
@@ -223,7 +280,9 @@ export function TestTrack({
             <div key={surface.id} className="ff-track-surface-wrap">
               <SurfaceCard
                 surface={surface}
-                selectable={!forceMode && !massMode && !done}
+                selectable={
+                  !forceMode && !massMode && !done && canRunNextTrial
+                }
                 selected={
                   forceMode || massMode
                     ? surface.id === fixedSurfaceId
@@ -246,7 +305,7 @@ export function TestTrack({
               key={level}
               type="button"
               className={`ff-btn${testedPush.has(level) ? ' is-active' : ''}`}
-              disabled={running || testedPush.has(level)}
+              disabled={running || testedPush.has(level) || !canRunNextTrial}
               onClick={() => handlePush(level)}
             >
               {PUSH_LABELS[level]}
@@ -263,7 +322,7 @@ export function TestTrack({
               key={level}
               type="button"
               className={`ff-btn${testedMass.has(level) ? ' is-active' : ''}`}
-              disabled={running || testedMass.has(level)}
+              disabled={running || testedMass.has(level) || !canRunNextTrial}
               onClick={() => handleMass(level)}
             >
               {MASS_LABELS[level]}
@@ -273,132 +332,32 @@ export function TestTrack({
         </div>
       ) : null}
 
-      <div
-        className={`ff-test-stage${running ? ' is-running' : ''}${displayResult && !running ? ' is-stopped' : ''}`}
-        style={
-          {
-            ['--ff-trial-end']: `${objectProgress}%`,
-          } as CSSProperties
-        }
-        aria-label={aria}
-      >
-        <div
-          className={`ff-test-bed ${patternClass}`}
-          aria-hidden="true"
-          title={displaySurface ? `${displaySurface.name} 표면` : undefined}
+      <div className="ff-track-workspace">
+        <TestStage
+          surfaces={surfaces}
+          displayResult={displayResult}
+          displaySurface={displaySurface}
+          predictionFeedback={displayPredictionFeedback}
+          sessionResults={sessionResults}
+          running={running}
+          forceMode={forceMode}
+          massMode={massMode}
+          objectProgress={objectProgress}
+          aria={aria}
         />
-        <div className="ff-test-lane" aria-hidden="true">
-          <div className="ff-zone-ruler">
-            {[1, 2, 3, 4, 5].map((z) => (
-              <span key={z} className="ff-zone-tick">
-                {z}
-              </span>
-            ))}
-          </div>
-          <div
-            className="ff-test-object"
-            style={
-              displayResult && !running
-                ? { left: `${objectProgress}%` }
-                : undefined
+        {displayResult && !running && latestObservationKey ? (
+          <InlineObservationRecord
+            observationKey={latestObservationKey}
+            conditionLabel={latestConditionLabel}
+            progressLabel={`기록 ${confirmedCount}/${trialTotal}`}
+            draft={latestObservationDraft}
+            confirmed={latestObservationConfirmed}
+            onChange={(field, value) =>
+              onSetObservation(latestObservationKey, field, value)
             }
-            data-progress={objectProgress}
-          >
-            <span className="ff-test-block" title="나무 블록" />
-          </div>
-        </div>
-
-        {running ? (
-          <div className="ff-direction-arrows" aria-hidden="true">
-            <span className="ff-arrow ff-arrow-motion" data-dir="right">
-              운동 →
-            </span>
-            <span className="ff-arrow ff-arrow-friction" data-dir="left">
-              ← 마찰
-            </span>
-          </div>
+            onConfirm={() => onConfirmObservation(latestObservationKey)}
+          />
         ) : null}
-
-        {displayResult && !running ? (
-          <p className="ff-status-caption" aria-live="polite">
-            지금 물체는 멈춘 상태예요
-          </p>
-        ) : null}
-
-        <div className="ff-test-result" aria-live="polite">
-          {displayResult ? (
-            <>
-              <p>
-                {surfaceName(surfaces, displayResult.surfaceId)}
-                {displayResult.pushStrength
-                  ? ` · 힘 ${PUSH_LABELS[displayResult.pushStrength] ?? displayResult.pushStrength}`
-                  : ''}
-                {displayResult.massLevel
-                  ? ` · 질량 ${MASS_LABELS[displayResult.massLevel] ?? displayResult.massLevel}`
-                  : ''}{' '}
-                · 이동 거리 <strong>{displayResult.distanceCm}cm</strong>
-                {' · '}
-                멈춤 구역 <strong>{displayResult.stopZone}</strong>
-              </p>
-              <div
-                className="ff-result-bar"
-                aria-hidden="true"
-                title={`이동 ${displayResult.distanceCm}cm`}
-              >
-                <div
-                  className="ff-result-bar-fill"
-                  style={{ width: `${Math.min(100, displayResult.distanceCm)}%` }}
-                />
-              </div>
-              {displayPredictionFeedback ? (
-                <p
-                  className={`ff-prediction-feedback${displayPredictionFeedback.matched ? ' is-match' : ' is-different'}`}
-                >
-                  <strong>
-                    {displayPredictionFeedback.matched
-                      ? '예측 확인'
-                      : '예측 돌아보기'}
-                  </strong>{' '}
-                  {displayPredictionFeedback.message}
-                </p>
-              ) : null}
-              {sessionResults.length > 1 ? (
-                <ul className="ff-result-bars" aria-label="지금까지 결과 비교">
-                  {sessionResults.map((row) => (
-                    <li key={`${row.surfaceId}-${row.pushStrength ?? ''}-${row.massLevel ?? ''}`}>
-                      <span className="ff-result-bars-label">
-                        {surfaceName(surfaces, row.surfaceId)}
-                        {row.pushStrength
-                          ? ` (${PUSH_LABELS[row.pushStrength]})`
-                          : ''}
-                        {row.massLevel
-                          ? ` (${MASS_LABELS[row.massLevel]})`
-                          : ''}
-                      </span>
-                      <div className="ff-result-bar">
-                        <div
-                          className="ff-result-bar-fill"
-                          style={{
-                            width: `${Math.min(100, row.distanceCm)}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="ff-result-bars-cm">{row.distanceCm}cm</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </>
-          ) : (
-            <p>
-              {forceMode
-                ? '밀기 힘 버튼을 눌러 실행하면 거리와 멈춤 구역이 나타납니다.'
-                : massMode
-                  ? '질량 버튼을 눌러 실행하면 거리와 멈춤 구역이 나타납니다.'
-                  : '표면을 고른 뒤 실행하면 거리와 멈춤 구역이 여기에 나타납니다.'}
-            </p>
-          )}
-        </div>
       </div>
 
       <p className="ff-track-status" aria-live="polite">
@@ -416,7 +375,12 @@ export function TestTrack({
             type="button"
             className="ff-btn ff-btn-primary gi-pulse"
             onClick={handleRun}
-            disabled={!selectedSurfaceId || running || selectedAlreadyRun}
+            disabled={
+              !selectedSurfaceId ||
+              running ||
+              selectedAlreadyRun ||
+              !canRunNextTrial
+            }
           >
             {running ? '실행 중…' : '실행'}
           </button>
@@ -426,6 +390,7 @@ export function TestTrack({
             type="button"
             className="ff-btn ff-btn-primary gi-pulse"
             onClick={onNext}
+            disabled={!allObservationsConfirmed}
           >
             기록판으로
           </button>

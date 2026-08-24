@@ -80,4 +80,38 @@ describe('useFrictionExperiment', () => {
     expect(clearTimeoutSpy).toHaveBeenCalled()
     clearTimeoutSpy.mockRestore()
   })
+
+  it('keeps observation drafts in the session and removes confirmation after an edit', () => {
+    const { result } = renderHook(() => useFrictionExperiment())
+
+    act(() => {
+      result.current.setObservationDraft('plastic-0', 'distanceCm', '80')
+      result.current.setObservationDraft('plastic-0', 'stopZone', '5')
+      result.current.confirmObservation('plastic-0')
+    })
+
+    expect(result.current.observationDrafts['plastic-0']).toEqual({
+      distanceCm: '80',
+      stopZone: '5',
+    })
+    expect(result.current.confirmedObservationKeys).toContain('plastic-0')
+
+    act(() => {
+      result.current.setObservationDraft('plastic-0', 'distanceCm', '75')
+    })
+
+    expect(result.current.observationDrafts['plastic-0'].distanceCm).toBe('75')
+    expect(result.current.confirmedObservationKeys).not.toContain('plastic-0')
+  })
+
+  it('does not confirm an incomplete observation draft', () => {
+    const { result } = renderHook(() => useFrictionExperiment())
+
+    act(() => {
+      result.current.setObservationDraft('rubber-1', 'distanceCm', '30')
+      result.current.confirmObservation('rubber-1')
+    })
+
+    expect(result.current.confirmedObservationKeys).not.toContain('rubber-1')
+  })
 })

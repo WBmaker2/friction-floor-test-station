@@ -221,6 +221,10 @@ export function FrictionFloorTestStationApp() {
             onNext={() => experiment.setScreen('record')}
             onBack={() => experiment.setScreen(backScreen)}
             backLabel={backLabel}
+            observationDrafts={experiment.observationDrafts}
+            confirmedObservationKeys={experiment.confirmedObservationKeys}
+            onSetObservation={experiment.setObservationDraft}
+            onConfirmObservation={experiment.confirmObservation}
           />
         )
       } else {
@@ -244,6 +248,8 @@ export function FrictionFloorTestStationApp() {
             missionId={mid}
             onComplete={experiment.completeMission}
             onBack={() => experiment.setScreen('track')}
+            observationDrafts={experiment.observationDrafts}
+            onSetObservation={experiment.setObservationDraft}
           />
         )
       } else {

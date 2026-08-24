@@ -14,6 +14,12 @@ export type ObservationRecordState =
   | 'mismatch'
   | 'correct'
 
+export function isObservationDraftComplete(
+  draft?: ObservationDraft,
+): boolean {
+  return Boolean(draft?.distanceCm.trim() && draft.stopZone.trim())
+}
+
 export function getObservationRecordState(
   rows: ObservationRow[],
   drafts: Record<string, ObservationDraft>,

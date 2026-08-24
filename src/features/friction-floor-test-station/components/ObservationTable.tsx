@@ -27,6 +27,12 @@ type ObservationTableProps = {
   missionId: number
   onComplete: () => void
   onBack?: () => void
+  observationDrafts: Record<string, ObservationDraft>
+  onSetObservation: (
+    key: string,
+    field: keyof ObservationDraft,
+    value: string,
+  ) => void
 }
 
 export function ObservationTable({
@@ -35,15 +41,14 @@ export function ObservationTable({
   missionId,
   onComplete,
   onBack,
+  observationDrafts,
+  onSetObservation,
 }: ObservationTableProps) {
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null)
   const [assignments, setAssignments] =
     useState<Record<CategoryId, string[]>>(emptyAssignments)
   const [feedback, setFeedback] = useState<string | null>(null)
   const [recordFeedback, setRecordFeedback] = useState<string | null>(null)
-  const [observationDrafts, setObservationDrafts] = useState<
-    Record<string, ObservationDraft>
-  >({})
 
   const recordRows = sessionResults.map((row, index) => ({
     key: observationKey(row, index),
@@ -57,14 +62,7 @@ export function ObservationTable({
     field: keyof ObservationDraft,
     value: string,
   ) {
-    setObservationDrafts((prev) => ({
-      ...prev,
-      [key]: {
-        distanceCm: prev[key]?.distanceCm ?? '',
-        stopZone: prev[key]?.stopZone ?? '',
-        [field]: value,
-      },
-    }))
+    onSetObservation(key, field, value)
     setRecordFeedback(null)
   }
 
@@ -204,8 +202,8 @@ export function ObservationTable({
       <p className="ff-eyebrow">미션 {missionId} · 기록판</p>
       <h1 id="ff-record-title">관찰 기록</h1>
       <p className="ff-note">
-        {VIRTUAL_SCOPE_PHRASE} 시험대에서 확인한 이동 거리와 멈춤 구역을 아래
-        빈칸에 직접 옮겨 적으세요.
+        {VIRTUAL_SCOPE_PHRASE} 시험대에서 기록한 값을 확인하고, 아래 비교 질문에서
+        이동 거리와 멈춤 구역을 근거로 답해 보세요.
       </p>
 
       <div className="ff-table-wrap">
