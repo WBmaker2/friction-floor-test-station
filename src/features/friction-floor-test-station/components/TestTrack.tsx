@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { VIRTUAL_SCOPE_PHRASE } from '../../../data/trialResults'
 import type {
   PushCondition,
@@ -14,6 +14,7 @@ import {
 } from '../../../lib/predictionFeedback'
 import { InlineObservationRecord } from './InlineObservationRecord'
 import { observationKey } from './observationContent'
+import { ObservationLedger } from './ObservationLedger'
 import { SurfaceCard } from './SurfaceCard'
 import { TestStage } from './TestStage'
 
@@ -114,6 +115,8 @@ export function TestTrack({
     : massMode
       ? MASS_LEVELS.every((m) => testedMass.has(m))
       : pending.length === 0 && surfaces.length > 0
+  const nextPush = PUSH_LEVELS.find((level) => !testedPush.has(level))
+  const nextMass = MASS_LEVELS.find((level) => !testedMass.has(level))
 
   const surfaceCountLabel =
     surfaces.length === 4 ? '네' : surfaces.length === 3 ? '세' : `${surfaces.length}`
@@ -144,6 +147,13 @@ export function TestTrack({
   const latestObservationConfirmed = latestObservationKey
     ? confirmedObservationKeys.includes(latestObservationKey)
     : false
+  const latestDistanceInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!latestObservationKey || running || latestObservationConfirmed) return
+    latestDistanceInputRef.current?.focus()
+  }, [latestObservationConfirmed, latestObservationKey, running])
+
   const canRunNextTrial = !displayResult || latestObservationConfirmed
   const allObservationsConfirmed = sessionResults.every((result, index) =>
     confirmedObservationKeys.includes(observationKey(result, index)),
@@ -304,7 +314,7 @@ export function TestTrack({
             <button
               key={level}
               type="button"
-              className={`ff-btn${testedPush.has(level) ? ' is-active' : ''}`}
+              className={`ff-btn${testedPush.has(level) ? ' is-active' : ''}${!running && nextPush === level ? ' gi-pulse' : ''}`}
               disabled={running || testedPush.has(level) || !canRunNextTrial}
               onClick={() => handlePush(level)}
             >
@@ -321,7 +331,7 @@ export function TestTrack({
             <button
               key={level}
               type="button"
-              className={`ff-btn${testedMass.has(level) ? ' is-active' : ''}`}
+              className={`ff-btn${testedMass.has(level) ? ' is-active' : ''}${!running && nextMass === level ? ' gi-pulse' : ''}`}
               disabled={running || testedMass.has(level) || !canRunNextTrial}
               onClick={() => handleMass(level)}
             >
@@ -345,19 +355,32 @@ export function TestTrack({
           objectProgress={objectProgress}
           aria={aria}
         />
-        {displayResult && !running && latestObservationKey ? (
-          <InlineObservationRecord
-            observationKey={latestObservationKey}
-            conditionLabel={latestConditionLabel}
-            progressLabel={`기록 ${confirmedCount}/${trialTotal}`}
-            draft={latestObservationDraft}
-            confirmed={latestObservationConfirmed}
-            onChange={(field, value) =>
-              onSetObservation(latestObservationKey, field, value)
-            }
-            onConfirm={() => onConfirmObservation(latestObservationKey)}
-          />
-        ) : null}
+        <div className="ff-track-record-column">
+          {displayResult && !running && latestObservationKey ? (
+            <InlineObservationRecord
+              observationKey={latestObservationKey}
+              conditionLabel={latestConditionLabel}
+              progressLabel={`기록 ${confirmedCount}/${trialTotal}`}
+              draft={latestObservationDraft}
+              confirmed={latestObservationConfirmed}
+              expectedDistanceCm={displayResult.distanceCm}
+              expectedStopZone={displayResult.stopZone}
+              distanceInputRef={latestDistanceInputRef}
+              onChange={(field, value) =>
+                onSetObservation(latestObservationKey, field, value)
+              }
+              onConfirm={() => onConfirmObservation(latestObservationKey)}
+            />
+          ) : null}
+          {sessionResults.length > 0 ? (
+            <ObservationLedger
+              surfaces={surfaces}
+              results={sessionResults}
+              observationDrafts={observationDrafts}
+              confirmedObservationKeys={confirmedObservationKeys}
+            />
+          ) : null}
+        </div>
       </div>
 
       <p className="ff-track-status" aria-live="polite">

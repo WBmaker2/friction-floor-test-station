@@ -4,8 +4,17 @@
   --ff-ink: #1a2b33;
   --ff-muted: #4a5d68;
   --ff-accent: #0d7a7a; /* 단일 accent, CTA·eyebrow에만 */
+  --ff-accent-soft: #e6f3f3;
+  --ff-accent-selected: #c5e8e8;
   --ff-track: #c5d4dc;
   --ff-border: #8aa0ad;
+  --ff-warning-bg: #f7e8d8;
+  --ff-warning-border: #c98a4a;
+  --ff-success-bg: #f0f8f3;
+  --ff-success-border: #4b9b80;
+  --ff-radius-sm: 0.35rem;
+  --ff-radius-card: 0.5rem;
+  --ff-shadow-card: 0 0.5rem 1.25rem rgba(26, 43, 51, 0.1);
   --ff-motion: right;
   --ff-friction: left;
   --ff-touch-min: 44px;
@@ -66,7 +75,7 @@ button, .ff-card {
   background: var(--ff-surface);
   color: var(--ff-ink);
   padding: 0.55rem 1rem;
-  border-radius: 0.35rem;
+  border-radius: var(--ff-radius-sm);
   cursor: pointer;
   font: inherit;
 }
@@ -82,9 +91,9 @@ button, .ff-card {
 .ff-feedback {
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
-  background: #f7e8d8;
-  border: 1px solid #c98a4a;
-  border-radius: 0.35rem;
+  background: var(--ff-warning-bg);
+  border: 1px solid var(--ff-warning-border);
+  border-radius: var(--ff-radius-sm);
 }
 .ff-hub-header {
   display: flex;
@@ -213,7 +222,7 @@ button, .ff-card {
   padding: 0.75rem;
   border: 1px solid var(--ff-border);
   background: var(--ff-surface);
-  border-radius: 0.4rem;
+  border-radius: var(--ff-radius-card);
   text-align: left;
   color: inherit;
 }
@@ -303,7 +312,7 @@ button, .ff-card {
 .ff-btn.is-active {
   outline: 3px solid var(--ff-accent);
   outline-offset: 2px;
-  background: #c5e8e8;
+  background: var(--ff-accent-selected);
   border-color: var(--ff-accent);
   font-weight: 700;
   box-shadow: inset 0 0 0 1px var(--ff-accent);
@@ -366,13 +375,13 @@ button, .ff-card {
   color: var(--ff-accent);
 }
 .ff-step--done .ff-step-num {
-  background: #c5e8e8;
+  background: var(--ff-accent-selected);
   border-color: var(--ff-accent);
   color: var(--ff-accent);
 }
 .ff-step--current {
   color: var(--ff-ink);
-  background: #e6f3f3;
+  background: var(--ff-accent-soft);
   font-weight: 700;
 }
 .ff-step--current .ff-step-num {

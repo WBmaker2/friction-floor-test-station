@@ -70,10 +70,36 @@ export function ObservationTable({
     const state = getObservationRecordState(recordRows, observationDrafts)
     if (state === 'incomplete') {
       setRecordFeedback('각 조건의 이동 거리와 멈춤 구역을 모두 기록해 주세요.')
+      const firstIncomplete = recordRows.find((row) => {
+        const draft = observationDrafts[row.key]
+        return !draft?.distanceCm.trim() || !draft.stopZone.trim()
+      })
+      if (firstIncomplete) {
+        const draft = observationDrafts[firstIncomplete.key]
+        const field = draft?.distanceCm.trim() ? 'zone' : 'distance'
+        document.getElementById(`${firstIncomplete.key}-${field}`)?.focus()
+      }
       return false
     }
     if (state === 'mismatch') {
-      setRecordFeedback('시험대에서 본 값과 다릅니다. 관찰값을 다시 확인해 주세요.')
+      setRecordFeedback(
+        '시험대에서 본 값과 달라요. 관찰값을 다시 확인해 주세요.',
+      )
+      const firstMismatch = recordRows.find((row) => {
+        const draft = observationDrafts[row.key]
+        return (
+          Number(draft?.distanceCm) !== row.distanceCm ||
+          Number(draft?.stopZone) !== row.stopZone
+        )
+      })
+      if (firstMismatch) {
+        const draft = observationDrafts[firstMismatch.key]
+        const field =
+          Number(draft?.distanceCm) === firstMismatch.distanceCm
+            ? 'zone'
+            : 'distance'
+        document.getElementById(`${firstMismatch.key}-${field}`)?.focus()
+      }
       return false
     }
     setRecordFeedback(null)

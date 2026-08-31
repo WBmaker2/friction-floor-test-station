@@ -78,6 +78,15 @@ main:focus {
 .ff-start-copy .ff-note {
   margin: 0;
 }
+.ff-scope-note {
+  padding: 0.65rem 0.8rem;
+  border-left: 4px solid var(--ff-accent);
+  border-radius: var(--ff-radius-sm);
+  background: var(--ff-accent-soft);
+}
+.ff-scope-note strong {
+  color: var(--ff-ink);
+}
 .ff-lab-visual {
   position: relative;
   display: grid;
@@ -86,11 +95,11 @@ main:focus {
   min-height: 18rem;
   padding: 1.25rem;
   border: 1px solid rgba(138, 160, 173, 0.8);
-  border-radius: 0.8rem;
+  border-radius: var(--ff-radius-card);
   background:
     linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(226, 237, 242, 0.72)),
     repeating-linear-gradient(0deg, transparent 0 2.2rem, rgba(74, 93, 104, 0.08) 2.25rem);
-  box-shadow: 0 1rem 2.5rem rgba(26, 43, 51, 0.12);
+  box-shadow: var(--ff-shadow-card);
   overflow: hidden;
 }
 .ff-lab-visual::before,

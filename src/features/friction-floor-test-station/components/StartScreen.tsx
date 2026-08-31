@@ -17,15 +17,15 @@ export function StartScreen({
     <section className="ff-start" aria-labelledby="ff-start-title">
       <div className="ff-start-hero ff-lab-split">
         <div className="ff-start-copy">
-          <p className="ff-eyebrow">가상 실험실 · TRIAL 01</p>
+          <p className="ff-eyebrow">가상 실험실 · 첫 실험</p>
           <h1 id="ff-start-title">마찰 바닥 시험장</h1>
           <p className="ff-concept">
-            같은 물체를 같은 힘으로 밀고, 바닥이 운동을 어떻게 바꾸는지
+            같은 물체를 같은 힘으로 밀고, 바닥이 물체의 움직임을 어떻게 바꾸는지
             관찰해 보세요.
           </p>
-          <p className="ff-note">
-            이 앱은 실제 제동이 아닌 가상 시험입니다. 화면의 이동 거리는 미리
-            정해진 결과이며, 실제 도로·차량 제동과는 다릅니다.
+          <p className="ff-note ff-scope-note">
+            <strong>가상 시험이에요.</strong> 화면의 결과는 미리 정한 값이며, 실제
+            도로·차량 제동 결과가 아니에요.
           </p>
           <div className="ff-actions">
             <button
@@ -55,7 +55,7 @@ export function StartScreen({
           aria-label="나무 블록이 바닥 트랙을 따라 이동하고 멈춤 구역에서 멈추는 가상 시험대"
         >
           <div className="ff-lab-visual-meta">
-            <span>FRICTION LAB</span>
+            <span>마찰 시험대</span>
             <span>평평한 시험대</span>
           </div>
           <div className="ff-lab-surface" aria-hidden="true" />

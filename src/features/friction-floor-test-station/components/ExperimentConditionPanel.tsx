@@ -71,11 +71,13 @@ export function ExperimentConditionPanel({
         <li>
           <span className="ff-condition-label">표면</span>
           <span>
-            {missionId === 3
+            {missionId === 0
+              ? '표면 없음 (방향만 연습)'
+              : missionId === 3
               ? '나무판 고정'
               : missionId === 4
                 ? '플라스틱 고정'
-                : '미션별 표면 비교'}
+                : '표면만 바꿔 비교'}
           </span>
         </li>
       </ul>
@@ -89,27 +91,22 @@ export function ExperimentConditionPanel({
         <>
           {missionId === 1 ? (
             <p className="ff-note">
-              플라스틱·나무·고무 세 표면을 모두 시험합니다. 표면 카드를 눌러
-              살펴본 뒤 예측으로 이동하세요.
+              세 표면을 모두 시험합니다. 카드를 살펴본 뒤 예측을 골라 보세요.
             </p>
           ) : null}
           {missionId === 2 ? (
             <p className="ff-note">
-              플라스틱·나무·고무·천 네 표면을 모두 이 미션에서 시험합니다.
-              미션 1 결과를 이어받지 않고 새로 실행합니다. 표면을 살펴본 뒤
-              시험대로 이동하세요.
+              네 표면을 새로 시험합니다. 표면을 살펴본 뒤 시험대로 가세요.
             </p>
           ) : null}
           {missionId === 3 ? (
             <p className="ff-note">
-              같은 나무판에서 밀기 힘만 바꿉니다. 먼저 잘못된 실험 설계를 찾은
-              뒤, 힘 단계별 시험을 합니다.
+              나무판은 같게 두고 힘만 바꿉니다. 잘못된 설계를 찾은 뒤 시험하세요.
             </p>
           ) : null}
           {missionId === 4 ? (
             <p className="ff-note">
-              같은 플라스틱·같은 밀기 힘에서 질량(가벼움/보통)만 바꿉니다.
-              표면 비교가 아니라 질량 비교임을 기억하세요.
+              플라스틱과 힘은 같게 두고 질량만 바꿉니다. 질량 비교임을 기억하세요.
             </p>
           ) : null}
           <div className="ff-surface-grid" role="group" aria-label="표면 선택">

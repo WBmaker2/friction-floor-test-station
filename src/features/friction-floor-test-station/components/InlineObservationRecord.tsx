@@ -2,6 +2,7 @@ import {
   isObservationDraftComplete,
   type ObservationDraft,
 } from '../../../lib/observationRecord'
+import { useState, type RefObject } from 'react'
 
 type InlineObservationRecordProps = {
   observationKey: string
@@ -9,6 +10,9 @@ type InlineObservationRecordProps = {
   progressLabel: string
   draft?: ObservationDraft
   confirmed: boolean
+  expectedDistanceCm: number
+  expectedStopZone: number
+  distanceInputRef?: RefObject<HTMLInputElement | null>
   onChange: (field: keyof ObservationDraft, value: string) => void
   onConfirm: () => void
 }
@@ -19,17 +23,43 @@ export function InlineObservationRecord({
   progressLabel,
   draft,
   confirmed,
+  expectedDistanceCm,
+  expectedStopZone,
+  distanceInputRef,
   onChange,
   onConfirm,
 }: InlineObservationRecordProps) {
   const complete = isObservationDraftComplete(draft)
+  const [feedback, setFeedback] = useState<string | null>(null)
   const distanceId = `${observationKey}-distance`
   const stopZoneId = `${observationKey}-stop-zone`
   const statusId = `${observationKey}-record-status`
 
+  function handleChange(field: keyof ObservationDraft, value: string) {
+    setFeedback(null)
+    onChange(field, value)
+  }
+
+  function handleConfirm() {
+    if (!complete) return
+
+    if (
+      Number(draft?.distanceCm) !== expectedDistanceCm ||
+      Number(draft?.stopZone) !== expectedStopZone
+    ) {
+      setFeedback(
+        '시험대에서 본 값과 달라요. 이동 거리와 멈춤 구역을 다시 확인해 보세요.',
+      )
+      return
+    }
+
+    setFeedback(null)
+    onConfirm()
+  }
+
   return (
     <section
-      className={`ff-inline-record${confirmed ? ' is-complete' : ''}`}
+      className={`ff-inline-record${confirmed ? ' is-complete' : ''}${feedback ? ' has-error' : ''}`}
       aria-labelledby={`${observationKey}-record-title`}
       data-observation-key={observationKey}
     >
@@ -44,8 +74,8 @@ export function InlineObservationRecord({
       </div>
       <p className="ff-inline-record-condition">{conditionLabel}</p>
       <p className="ff-note">
-        시험대에서 본 값을 직접 적어 보세요. 먼저 관찰하고 기록하면 다음 시험을
-        할 수 있어요.
+        방금 멈춘 곳을 보고 두 값을 적어 보세요. 기록하면 다음 시험을 할 수
+        있어요.
       </p>
 
       <div className="ff-inline-record-fields">
@@ -55,13 +85,16 @@ export function InlineObservationRecord({
         </label>
         <input
           id={distanceId}
+          ref={distanceInputRef}
           className="ff-record-input"
           type="number"
           min="0"
           inputMode="numeric"
           aria-label={`${conditionLabel} 이동 거리 기록`}
+          aria-describedby={statusId}
+          aria-invalid={Boolean(feedback)}
           value={draft?.distanceCm ?? ''}
-          onChange={(event) => onChange('distanceCm', event.target.value)}
+          onChange={(event) => handleChange('distanceCm', event.target.value)}
         />
 
         <label htmlFor={stopZoneId}>
@@ -72,8 +105,10 @@ export function InlineObservationRecord({
           id={stopZoneId}
           className="ff-record-input"
           aria-label={`${conditionLabel} 멈춤 구역 기록`}
+          aria-describedby={statusId}
+          aria-invalid={Boolean(feedback)}
           value={draft?.stopZone ?? ''}
-          onChange={(event) => onChange('stopZone', event.target.value)}
+          onChange={(event) => handleChange('stopZone', event.target.value)}
         >
           <option value="">구역 선택</option>
           {[1, 2, 3, 4, 5].map((zone) => (
@@ -85,7 +120,9 @@ export function InlineObservationRecord({
       </div>
 
       <p id={statusId} className="ff-inline-record-status" aria-live="polite">
-        {confirmed
+        {feedback
+          ? feedback
+          : confirmed
           ? '이번 결과를 기록했어요. 다음 시험을 진행하세요.'
           : complete
             ? '입력한 값을 확인한 뒤 기록 저장을 눌러 주세요.'
@@ -96,7 +133,7 @@ export function InlineObservationRecord({
         className={`ff-btn ff-btn-primary${!confirmed ? ' gi-pulse' : ''}`}
         disabled={!complete || confirmed}
         aria-describedby={statusId}
-        onClick={onConfirm}
+        onClick={handleConfirm}
       >
         {confirmed ? '기록 완료' : '기록 저장'}
       </button>

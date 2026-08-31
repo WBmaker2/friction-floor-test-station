@@ -142,7 +142,7 @@ export function ReportCard({ onComplete, onBack }: ReportCardProps) {
       <p className="ff-eyebrow">미션 5 · 보고서</p>
       <h1 id="ff-report-title">마찰 연구 보고서</h1>
       <p className="ff-note">
-        아래 표는 미션 2 결과예요. 문장 두 개만 칩으로 채워 보세요.
+        미션 2 결과를 보며 문장 두 개를 완성해 보세요.
       </p>
 
       <div className="ff-table-wrap">
