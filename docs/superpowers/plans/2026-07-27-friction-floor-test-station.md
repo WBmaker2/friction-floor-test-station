@@ -49,7 +49,7 @@
 - [ ] **Step 1: 프로젝트 생성**
 
 ```bash
-cd /Users/kimhongnyeon/Dev/cursor/friction-floor-test-station
+cd ~/Dev/cursor/friction-floor-test-station
 npm create vite@latest . -- --template react-ts
 ```
 

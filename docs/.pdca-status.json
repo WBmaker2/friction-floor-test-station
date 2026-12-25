@@ -18,7 +18,7 @@
         "started": "2026-07-27T21:26:06.013Z",
         "lastUpdated": "2026-07-27T21:26:06.013Z"
       },
-      "lastFile": "/Users/kimhongnyeon/.claude/plugins/cache/bkit-marketplace/bkit/1.5.5/scripts/unified-bash-pre.js"
+      "lastFile": "~/.claude/plugins/cache/bkit-marketplace/bkit/1.5.5/scripts/unified-bash-pre.js"
     },
     "core": {
       "phase": "do",
@@ -31,7 +31,7 @@
         "started": "2026-07-27T21:26:06.408Z",
         "lastUpdated": "2026-07-27T21:26:06.408Z"
       },
-      "lastFile": "/Users/kimhongnyeon/.claude/plugins/cache/bkit-marketplace/bkit/1.5.5/lib/core/io.js"
+      "lastFile": "~/.claude/plugins/cache/bkit-marketplace/bkit/1.5.5/lib/core/io.js"
     }
   },
   "pipeline": {
